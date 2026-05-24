@@ -228,51 +228,6 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   50%       { background: rgba(184,160,122,0.22); color: #e8d9be; }
 }
 
-/* ── TEAM ── */
-.team {
-  padding: 40px 64px 160px;
-  border-top: 1px solid var(--ash);
-}
-.team-label {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .5em; text-transform: uppercase; color: var(--gold);
-  display: flex; align-items: center; gap: 16px;
-  margin-bottom: 80px;
-}
-.team-label::before { content:''; display:block; width:28px; height:1px; background:var(--gold); }
-.team-grid {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 120px;
-}
-.team-card {
-  max-width: 320px;
-  display: flex; flex-direction: column; gap: 20px;
-}
-.team-photo {
-  width: 100%; height: 280px;
-  background: var(--slate);
-  display: flex; align-items: center; justify-content: center;
-}
-.team-photo-inner {
-  width: 48px; height: 48px; border-radius: 50%;
-  background: var(--smoke);
-}
-.team-tagline {
-  font-family: var(--sans); font-size: 12px; font-weight: 300;
-  color: var(--haze); letter-spacing: .05em; line-height: 1.6;
-  text-align: center;
-}
-.team-info { display: flex; flex-direction: column; gap: 6px; }
-.team-name {
-  font-family: var(--serif); font-size: clamp(20px, 2vw, 28px);
-  font-weight: 700; color: var(--white); letter-spacing: -.01em;
-  margin-top: 0; margin-bottom: 4px;
-}
-.team-role {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
-}
-
 /* ── BELIEFS ── */
 .beliefs {
   padding: 40px 64px 160px;
@@ -405,10 +360,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   .story { padding:100px 28px; }
   .story-deco { display:none; }
   .story-list { padding-left:24px; }
-  .team { padding:20px 28px 100px; }
-  .team-grid { grid-template-columns: 1fr; gap:60px; }
-  .team-card { max-width: 100%; }
-  .beliefs { padding:60px 28px 20px; }
+.beliefs { padding:60px 28px 20px; }
   .beliefs-item { gap:32px; padding:24px 0; }
   .cta { padding:120px 28px; }
   .foot { padding:80px 28px 48px; }
@@ -600,36 +552,6 @@ export default function AboutPage() {
                 </p>
               </div>
             </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ──────── TEAM ──────── */}
-      <section className="team">
-        <div className="team-label rv" ref={reveal}>The People</div>
-        <div className="team-grid">
-
-          <div className="team-card rv" ref={reveal}>
-            <div className="team-info">
-              <div className="team-name">Rahul Gupta</div>
-              <div className="team-role">Founder &amp; CEO</div>
-            </div>
-            <div className="team-photo">
-              <img src="/rahul.jpg" alt="Rahul Gupta" style={{width:'100%', height:'100%', objectFit:'cover', objectPosition:'top'}} />
-            </div>
-            <p className="team-tagline">The strategy. The vision. The obsession.</p>
-          </div>
-
-          <div className="team-card rv rv-d1" ref={reveal}>
-            <div className="team-info">
-              <div className="team-name">Mansi Rajpoot</div>
-              <div className="team-role">Co-Founder &amp; COO</div>
-            </div>
-            <div className="team-photo">
-              <img src="/mansi.jpg" alt="Mansi Rajpoot" style={{width:'100%', height:'100%', objectFit:'cover', objectPosition:'top'}} />
-            </div>
-            <p className="team-tagline">The operations. The creative. The execution.</p>
           </div>
 
         </div>
