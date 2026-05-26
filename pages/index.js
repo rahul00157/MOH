@@ -899,6 +899,7 @@ export default function TheMOHHomepage() {
 
         <div className="foot-bottom rv" ref={reveal}>
           <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
+          <a href="/privacy" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
           <div className="foot-social">
             <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
             <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>
