@@ -1,18 +1,26 @@
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
-  host: "smtp.hostinger.com",
-  port: 587,
-  secure: false,
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  connectionTimeout: 10000,
+  socketTimeout: 15000,
   auth: {
-    user: "rahul@themohmedia.com",
+    user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASSWORD,
   },
 });
 
 export default async function handler(req, res) {
   console.log("API called", req.method);
-  console.log("Body:", req.body);
+
+  if (!process.env.SMTP_USER) {
+    console.error("SMTP_USER environment variable is missing. Set it so contact form emails can be sent.");
+  }
+  if (!process.env.SMTP_PASSWORD) {
+    console.error("SMTP_PASSWORD environment variable is missing. Set it so contact form emails can be sent.");
+  }
 
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -54,10 +62,10 @@ export default async function handler(req, res) {
   `;
 
   try {
-    console.log("Attempting to send email to rahul@themohmedia.com");
+    console.log("Attempting to send email to michael@themohmedia.com");
     await transporter.sendMail({
-      from: '"the MOH Website" <rahul@themohmedia.com>',
-      to: "rahul@themohmedia.com",
+      from: `"the MOH Website" <${process.env.SMTP_USER}>`,
+      to: "michael@themohmedia.com",
       replyTo: email,
       subject: "New Inquiry - the MOH",
       html,
@@ -67,7 +75,7 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error("Mail error:", err);
     console.error("SMTP Error:", err.message, err.code);
-    return res.status(500).json({ error: "Failed to send message. Please try again." });
+    return res.status(500).json({ error: "Something went wrong. Please email us directly at michael@themohmedia.com" });
   }
 }
 
