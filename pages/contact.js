@@ -446,7 +446,7 @@ export default function ContactPage() {
       </section>
 
       {/* ──────── FOOTER ──────── */}
-      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} glowMoh letsTalk={false} xLabel="X" />
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} />
 
     </>
   );

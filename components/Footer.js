@@ -1,20 +1,11 @@
 /**
- * Site footer. Defaults reproduce the homepage footer; other pages pass props for
- * the places where their footer differs. Styles live in styles/globals.css (`.foot*`).
+ * Site footer, identical on every page except two things:
+ *   letsTalk  show the "Let's Talk" link in the nav (homepage only)   (false)
+ *   current   "privacy" | "refund": the page the footer is on, so it
+ *             doesn't link to itself in the policy links
  *
  * Required: `onEnter`, `onLeave` (cursor hover handlers from useCursor) and
- * `reveal` (ref callback from useReveal).
- *
- * Optional (default = homepage):
- *   glowMoh       wrap "MOH" in the glowing animation span          (false)
- *   tagline       text under the logo                               ("Media & Growth Company")
- *   showLocations show the "India · USA · Canada · UAE" line        (true)
- *   locationColor colour of that line                               ("#e6e6ee")
- *   navItems      footer nav links                                  (Home, About Us, What We Do, Work, Contact)
- *   letsTalk      append a "Let's Talk" link to the nav             (true)
- *   policyLinks   small links next to the copyright: [{ label, href, color }]
- *                                                                   (Privacy Policy + Refund Policy)
- *   xLabel        label of the X / Twitter link                     ("X (Twitter)")
+ * `reveal` (ref callback from useReveal). Styles live in styles/globals.css (`.foot*`).
  */
 const NAV_ITEMS = [
   { label: "Home",       href: "/" },
@@ -25,24 +16,13 @@ const NAV_ITEMS = [
 ];
 
 const POLICY_LINKS = [
-  { label: "Privacy Policy", href: "/privacy", color: "#e6e6ee" },
-  { label: "Refund Policy",  href: "/refund",  color: "#e6e6ee" },
+  { label: "Privacy Policy", href: "/privacy", key: "privacy" },
+  { label: "Refund Policy",  href: "/refund",  key: "refund" },
 ];
 
-export default function Footer({
-  onEnter,
-  onLeave,
-  reveal,
-  glowMoh = false,
-  tagline = "Media & Growth Company",
-  showLocations = true,
-  locationColor = "#e6e6ee",
-  navItems = NAV_ITEMS,
-  letsTalk = true,
-  policyLinks = POLICY_LINKS,
-  xLabel = "X (Twitter)",
-}) {
-  const links = letsTalk ? [...navItems, { label: "Let's Talk", href: "/contact" }] : navItems;
+export default function Footer({ onEnter, onLeave, reveal, letsTalk = false, current }) {
+  const links = letsTalk ? [...NAV_ITEMS, { label: "Let's Talk", href: "/contact" }] : NAV_ITEMS;
+  const policyLinks = POLICY_LINKS.filter(l => l.key !== current);
 
   return (
     <footer className="foot">
@@ -50,12 +30,10 @@ export default function Footer({
         <div className="foot-brand rv" ref={reveal}>
           <div className="foot-the">the</div>
           <div className="foot-moh">
-            {glowMoh ? <span style={{ animation: "mohFooterGlow 3s ease-in-out infinite" }}>MOH</span> : "MOH"}
+            <span style={{ animation: "mohFooterGlow 3s ease-in-out infinite" }}>MOH</span>
           </div>
-          <div className="foot-line">{tagline}</div>
-          {showLocations && (
-            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:locationColor, textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
-          )}
+          <div className="foot-line">Media &amp; Growth Company</div>
+          <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#e6e6ee", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
         </div>
         <div className="foot-divider" />
         <ul className="foot-nav rv rv-d1" ref={reveal}>
@@ -69,13 +47,13 @@ export default function Footer({
 
       <div className="foot-bottom rv" ref={reveal}>
         <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-        {policyLinks.map(p => (
-          <a key={p.href} href={p.href} style={{ fontSize:"10px", color:p.color, textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>{p.label}</a>
+        {policyLinks.map(l => (
+          <a key={l.href} href={l.href} style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>{l.label}</a>
         ))}
         <div className="foot-social">
           <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
           <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>
-          <a href="https://x.com/themohmedia" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>{xLabel}</a>
+          <a href="https://x.com/themohmedia" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>X (Twitter)</a>
         </div>
       </div>
     </footer>

@@ -738,7 +738,7 @@ export default function TheMOHHomepage() {
       </section>
 
       {/* ──────── FOOTER ──────── */}
-      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} />
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} letsTalk />
     </>
   );
 }

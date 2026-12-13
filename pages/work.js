@@ -404,7 +404,7 @@ export default function WorkPage() {
       </section>
 
       {/* ──────── FOOTER ──────── */}
-      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} tagline="Media & Growth Company — India" showLocations={false} letsTalk={false} policyLinks={[]} xLabel="X" />
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} />
     </>
   );
 }

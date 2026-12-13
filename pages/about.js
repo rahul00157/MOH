@@ -436,13 +436,7 @@ export default function AboutPage() {
       </section>
 
       {/* ──────── FOOTER ──────── */}
-      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} glowMoh letsTalk={false} xLabel="X" navItems={[
-          { label: 'Home',        href: '/' },
-          { label: 'About Us',    href: '/about' },
-          { label: 'What We Do',  href: '/#services' },
-          { label: 'Work',        href: '/#work' },
-          { label: 'Contact',     href: '/contact' },
-        ]} />
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} />
     </>
   );
 }

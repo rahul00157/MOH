@@ -100,13 +100,6 @@ const G = `
 }
 
 /* ── MOBILE ── */
-/* ── FOOTER (this page: plain footer, no overlay; greyer text) ── */
-.foot { background: none; position: static; }
-.foot-brand .foot-line { color: var(--fog); }
-.foot-copy { color: #888888; }
-.foot-nav a { color: #d8d8d8; }
-.foot-social a { color: #cccccc; }
-
 @media(max-width:960px) {
   .privacy-hero { padding:0 28px; }
   .privacy-content { padding:0 28px; }
@@ -223,7 +216,7 @@ export default function PrivacyPage() {
       </div>
 
       {/* ──────── FOOTER ──────── */}
-      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} glowMoh locationColor="#aaaaaa" letsTalk={false} policyLinks={[]} xLabel="X" />
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} current="privacy" />
     </>
   );
 }
