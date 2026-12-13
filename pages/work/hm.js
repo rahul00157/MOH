@@ -9,54 +9,18 @@ import useReveal from "../../hooks/useReveal";
 const G = `
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=DM+Sans:wght@200;300;400;500&family=DM+Serif+Display:ital@0;1&display=swap');
 
-*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-
+/* ── PAGE PALETTE (differs from styles/globals.css) ── */
 :root {
-  --ink:       #0f0a0a;
-  --ash:       #1f1414;
-  --smoke:     #2a1a1a;
-  --fog:       #554444;
-  --haze:      #998888;
-  --pearl:     #d8d0d0;
-  --white:     #ffffff;
-  --gold:      #b8a07a;
-  --gold-dim:  #7d6c52;
-  --gold-pale: #e8d9be;
-  --serif:  'Playfair Display', 'Georgia', serif;
-  --sans:   'DM Sans', 'Helvetica Neue', sans-serif;
-  --ease-luxury: cubic-bezier(0.19, 1, 0.22, 1);
+  --ink: #0f0a0a;
+  --ash: #1f1414;
+  --smoke: #2a1a1a;
+  --fog: #554444;
+  --haze: #998888;
+  --pearl: #d8d0d0;
 }
 
-html { background: #0f0a0a; color: var(--pearl); overflow-x: hidden; scroll-behavior: smooth; }
-body { background: #0f0a0a; font-family: var(--sans); font-weight: 300; cursor: none; }
-
-::selection { background: var(--gold-dim); color: var(--white); }
-
-/* ── CURSOR ── */
-#cur-dot {
-  position: fixed; width: 7px; height: 7px;
-  background: var(--white); border-radius: 50%;
-  pointer-events: none; z-index: 9999;
-  transform: translate(-50%,-50%);
-  mix-blend-mode: difference;
-  transition: width .25s, height .25s;
-}
-#cur-dot.big { width: 14px; height: 14px; }
-#cur-ring {
-  position: fixed; width: 38px; height: 38px;
-  border: 1px solid rgba(255,255,255,.22);
-  border-radius: 50%; pointer-events: none; z-index: 9998;
-  transform: translate(-50%,-50%);
-  transition: width .4s var(--ease-luxury), height .4s var(--ease-luxury), border-color .4s;
-}
-#cur-ring.expand { width: 70px; height: 70px; border-color: rgba(184,160,122,.45); }
-
-/* ── GRAIN ── */
-.grain {
-  position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: .032;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-}
+/* ── CURSOR (this page: no background transition on the dot) ── */
+#cur-dot { transition: width .25s, height .25s; }
 
 /* ── RED TINT ── */
 .page-tint {
@@ -187,8 +151,6 @@ body { background: #0f0a0a; font-family: var(--sans); font-weight: 300; cursor: 
 }
 
 /* ── REVEAL ── */
-.rv { opacity:0; transform:translateY(48px); transition:opacity 1.1s var(--ease-luxury), transform 1.1s var(--ease-luxury); }
-.rv.in { opacity:1; transform:translateY(0); }
 .rv-d1 { transition-delay:.12s }
 .rv-d2 { transition-delay:.26s }
 .rv-d3 { transition-delay:.42s }

@@ -1,8 +1,13 @@
 import { Html, Head, Main, NextScript } from "next/document";
 
-export default function Document() {
+export default function Document(props) {
+  // The shared site base (styles/globals.css, `html.site ...`) applies to every page
+  // except the built-in 404 / error pages, which keep their default look.
+  const page = props.__NEXT_DATA__?.page;
+  const isSite = page !== "/404" && page !== "/_error";
+
   return (
-    <Html lang="en">
+    <Html lang="en" className={isSite ? "site" : undefined}>
       <Head>
         {/* Google Tag Manager */}
         <script
