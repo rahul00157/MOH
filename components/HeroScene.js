@@ -354,8 +354,225 @@ function Shapes({ count, accent }) {
   );
 }
 
+// "work" variant: streaks flying toward the camera down a tunnel.
+const WORK_COUNTS = [3000, 2000, 1200];
+const TUNNEL_DEPTH = 50; // z-length of the tunnel before streaks wrap around
+const TUNNEL_NEAR = 7;   // just in front of the camera (z = 8)
+const BASE_SPEED = 3;    // world units per second
+
+/** "work" variant: ~3000 streaks flying toward the camera in a slow tunnel; speed lightly follows the mouse. */
+function Tunnel({ count, mouse, accent }) {
+  const group = useRef();
+  const geo = useRef();
+  const speed = useRef(BASE_SPEED);
+  const live = useRef(null); // mutable view of `data`, written to every frame
+
+  // Fixed x/y per streak; z is the moving head position (mutated via `live`).
+  const data = useMemo(() => {
+    const rand = mulberry32(777);
+    const x = new Float32Array(count);
+    const y = new Float32Array(count);
+    const z = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const r = 1.2 + 4.8 * Math.sqrt(rand());
+      const a = rand() * Math.PI * 2;
+      x[i] = r * Math.cos(a);
+      y[i] = r * Math.sin(a);
+      z[i] = TUNNEL_NEAR - rand() * TUNNEL_DEPTH;
+    }
+    return { x, y, z, positions: new Float32Array(count * 6) };
+  }, [count]);
+  useEffect(() => {
+    live.current = data;
+  }, [data]);
+
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05); // avoid a jump after the canvas was paused
+    if (!live.current) return;
+    const { x, y, z, positions } = live.current;
+    const m = mouse.current;
+
+    // Mouse up = faster, down = slower (0.5x to 1.5x), eased.
+    const target = BASE_SPEED * (1 - m.y * 0.5);
+    speed.current += (target - speed.current) * (1 - Math.exp(-dt * 2));
+    const v = speed.current;
+    const len = 0.5 + v * 0.09; // faster = longer streaks
+
+    for (let i = 0; i < count; i++) {
+      let zi = z[i] + v * dt;
+      if (zi > TUNNEL_NEAR) zi -= TUNNEL_DEPTH;
+      z[i] = zi;
+      const o = i * 6;
+      positions[o] = x[i];
+      positions[o + 1] = y[i];
+      positions[o + 2] = zi;
+      positions[o + 3] = x[i];
+      positions[o + 4] = y[i];
+      positions[o + 5] = zi - len;
+    }
+    if (geo.current) geo.current.attributes.position.needsUpdate = true;
+
+    // Gentle parallax toward the mouse.
+    if (group.current) {
+      const k = 1 - Math.exp(-dt * 2);
+      group.current.rotation.y += (m.x * 0.12 - group.current.rotation.y) * k;
+      group.current.rotation.x += (m.y * 0.08 - group.current.rotation.x) * k;
+    }
+  });
+
+  return (
+    <>
+      <fog attach="fog" args={["#000000", 10, 42]} />
+      <group ref={group}>
+        <lineSegments key={count} frustumCulled={false}>
+          <bufferGeometry ref={geo}>
+            <bufferAttribute
+              attach="attributes-position"
+              array={data.positions}
+              count={count * 2}
+              itemSize={3}
+            />
+          </bufferGeometry>
+          <lineBasicMaterial
+            color={accent}
+            transparent
+            opacity={0.8}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </lineSegments>
+      </group>
+    </>
+  );
+}
+
+// "contact" variant: rings expanding from a point.
+const CONTACT_POINTS = [320, 200, 120];
+const RING_COUNT = 8;
+const RING_PERIOD = 12;  // seconds for one ring to travel from the centre to full size
+const RING_MAX = 9.5;    // outermost radius (world units)
+const RING_LAYERS = [    // a thin line plus two fainter, slightly larger copies for a soft glow
+  { scale: 1,     alpha: 1 },
+  { scale: 1.012, alpha: 0.35 },
+  { scale: 1.03,  alpha: 0.15 },
+];
+
+/** "contact" variant: ~8 thin glowing rings expanding slowly from one point and fading, on a loop. */
+function Ripples({ count, accent }) {
+  const rings = useRef([]);
+  const mats = useRef([]);
+  const core = useRef();
+
+  const glow = useMemo(() => makeGlowTexture(), []);
+  useEffect(() => () => glow.dispose(), [glow]);
+
+  // Unit circle (line loop), shared by every ring layer.
+  const circle = useMemo(() => {
+    const seg = 160;
+    const arr = new Float32Array(seg * 3);
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      arr[i * 3] = Math.cos(a);
+      arr[i * 3 + 1] = Math.sin(a);
+    }
+    return arr;
+  }, []);
+
+  const bg = useMemo(() => {
+    const rand = mulberry32(4242);
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 8 * Math.cbrt(rand());
+      const theta = rand() * Math.PI * 2;
+      const phi = Math.acos(2 * rand() - 1);
+      arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      arr[i * 3 + 2] = r * Math.cos(phi);
+    }
+    return arr;
+  }, [count]);
+
+  useFrame((state) => {
+    const time = state.clock.elapsedTime;
+    for (let i = 0; i < RING_COUNT; i++) {
+      const t = (time / RING_PERIOD + i / RING_COUNT) % 1; // 0 → 1 over the ring's life
+      const radius = 0.2 + RING_MAX * (1 - Math.pow(1 - t, 1.6)); // eases out: slows as it grows
+      const fadeIn = Math.sin(Math.min(t / 0.08, 1) * Math.PI * 0.5);
+      const opacity = fadeIn * Math.pow(1 - t, 1.5) * 0.9;
+      const g = rings.current[i];
+      if (g) g.scale.set(radius, radius, 1);
+      RING_LAYERS.forEach((layer, j) => {
+        const m = mats.current[i * RING_LAYERS.length + j];
+        if (m) m.opacity = opacity * layer.alpha;
+      });
+    }
+    if (core.current) {
+      const pulse = 1 + Math.sin(time * (Math.PI * 2 / (RING_PERIOD / RING_COUNT))) * 0.12;
+      core.current.scale.set(0.9 * pulse, 0.9 * pulse, 1);
+    }
+  });
+
+  return (
+    <>
+      <sprite ref={core} scale={[0.9, 0.9, 1]}>
+        <spriteMaterial
+          map={glow}
+          color={accent}
+          transparent
+          opacity={0.9}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
+
+      {/* Tilted so the rings read as ripples on a surface */}
+      <group rotation={[-1.05, 0, 0]}>
+        {Array.from({ length: RING_COUNT }, (_, i) => (
+          <group key={i} ref={(el) => (rings.current[i] = el)}>
+            {RING_LAYERS.map((layer, j) => (
+              <lineLoop key={j} scale={[layer.scale, layer.scale, 1]} frustumCulled={false}>
+                <bufferGeometry>
+                  <bufferAttribute
+                    attach="attributes-position"
+                    array={circle}
+                    count={circle.length / 3}
+                    itemSize={3}
+                  />
+                </bufferGeometry>
+                <lineBasicMaterial
+                  ref={(el) => (mats.current[i * RING_LAYERS.length + j] = el)}
+                  color={accent}
+                  transparent
+                  opacity={0}
+                  depthWrite={false}
+                  blending={THREE.AdditiveBlending}
+                />
+              </lineLoop>
+            ))}
+          </group>
+        ))}
+      </group>
+
+      <points key={`bg-${count}`}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" array={bg} count={count} itemSize={3} />
+        </bufferGeometry>
+        <pointsMaterial
+          color={accent}
+          size={0.03}
+          sizeAttenuation
+          transparent
+          opacity={0.3}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+    </>
+  );
+}
+
 // variant: "home" (drifting particles, default), "about" (linked network around a glowing core),
-// or "services" (orbiting wireframe shapes).
+// "services" (orbiting wireframe shapes), "work" (streaks through a tunnel) or "contact" (expanding rings).
 export default function HeroScene({
   variant = "home",
   accent = "#ffffff",
@@ -410,6 +627,10 @@ export default function HeroScene({
             <Network count={ABOUT_COUNTS[level]} accent={accent} />
           ) : variant === "services" ? (
             <Shapes count={SERVICES_POINTS[level]} accent={accent} />
+          ) : variant === "work" ? (
+            <Tunnel count={WORK_COUNTS[level]} mouse={mouse} accent={accent} />
+          ) : variant === "contact" ? (
+            <Ripples count={CONTACT_POINTS[level]} accent={accent} />
           ) : (
             <Points count={COUNTS[level]} mouse={mouse} accent={accent} />
           )}

@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import Sky from "../components/Sky";
+
+// 3D hero scene: client-only, loaded lazily (see effect in ContactPage).
+const HeroScene = dynamic(() => import("../components/HeroScene"), { ssr: false });
 
 /* ─────────────────────────────────────────────
    STYLES
@@ -40,7 +45,8 @@ const G = `
   --ease-luxury: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-html { background: var(--ink); color: var(--pearl); overflow-x: hidden; scroll-behavior: smooth; }
+html { background: var(--ink); color: #e6e6ee; overflow-x: hidden; scroll-behavior: smooth; }
+body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 body { background: var(--ink); font-family: var(--sans); font-weight: 300; cursor: none; }
 
 ::selection { background: var(--gold-dim); color: var(--white); }
@@ -72,6 +78,9 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   background-size: 200px 200px;
 }
 
+/* Sections sit above the fixed <Sky /> layer (relative = no layout change) */
+.contact-hero, .stmt, .contact-section, .foot { position: relative; }
+
 /* ── CONTACT HERO ── */
 .contact-hero {
   min-height: 50vh;
@@ -90,7 +99,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   position: absolute; inset: 0; z-index: 1;
   background:
     radial-gradient(ellipse 70% 70% at 20% 50%, rgba(184,160,122,.04) 0%, transparent 65%),
-    linear-gradient(to bottom, rgba(3,3,3,.6) 0%, transparent 40%, rgba(3,3,3,.8) 100%);
+    linear-gradient(to bottom, rgba(3,3,3,.2) 0%, transparent 40%, rgba(3,3,3,.35) 100%);
 }
 .contact-hero-inner {
   position: relative; z-index: 3;
@@ -111,11 +120,11 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   margin-bottom: 48px;
   opacity: 0; animation: fadeUp 1.2s var(--ease-luxury) .7s forwards;
 }
-.contact-hero-title em { font-style: italic; color: var(--haze); }
+.contact-hero-title em { font-style: italic; color: #e6e6ee; }
 .contact-hero-sub {
   font-family: var(--serif); font-size: clamp(16px, 1.8vw, 26px);
   font-weight: 400; font-style: italic;
-  color: #aaaaaa; line-height: 1.6; max-width: 640px;
+  color: #e6e6ee; line-height: 1.6; max-width: 640px;
   opacity: 0; animation: fadeUp 1s var(--ease-luxury) 1.1s forwards;
 }
 
@@ -137,7 +146,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .stmt-q {
   font-family: var(--sans); font-weight: 400; font-style: normal;
   font-size: clamp(15px, 1.6vw, 20px);
-  color: #cccccc; line-height: 1.7; letter-spacing: 0;
+  color: #e6e6ee; line-height: 1.7; letter-spacing: 0;
   max-width: 960px;
   margin-bottom: 20px;
 }
@@ -151,7 +160,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .stmt-cta {
   font-family: var(--sans); font-size: 16px;
-  font-weight: 300; color: #cccccc;
+  font-weight: 300; color: #e6e6ee;
   line-height: 1.8; max-width: 700px; margin-top: 16px;
 }
 
@@ -189,7 +198,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .form-textarea {
   font-family: var(--sans); font-size: 18px; font-weight: 300;
   color: #ffffff; background: transparent;
-  border: none; border-bottom: 1px solid #444444;
+  border: none; border-bottom: 1px solid rgba(255,255,255,0.4);
   padding: 16px 0; outline: none; width: 100%;
   transition: border-color .4s var(--ease-luxury);
   caret-color: var(--gold);
@@ -198,20 +207,20 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .form-select:focus,
 .form-textarea:focus { border-bottom-color: #ffffff; }
 .form-input::placeholder,
-.form-textarea::placeholder { color: #555555; }
+.form-textarea::placeholder { color: rgba(230,230,238,0.75); opacity: 1; }
 
 .form-select-wrap { position: relative; }
 .form-select {
   appearance: none; cursor: none;
-  color: var(--fog);
+  color: rgba(230,230,238,0.75);
 }
 .form-select.has-value { color: var(--white); }
 .form-select option { background: var(--coal); color: var(--white); }
 .form-select-arrow {
   position: absolute; right: 0; bottom: 18px;
   width: 7px; height: 7px;
-  border-right: 1px solid rgba(255,255,255,.3);
-  border-bottom: 1px solid rgba(255,255,255,.3);
+  border-right: 1px solid rgba(255,255,255,.6);
+  border-bottom: 1px solid rgba(255,255,255,.6);
   transform: rotate(45deg);
   pointer-events: none;
 }
@@ -235,7 +244,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .form-success span { color: var(--gold); }
 .form-error {
   font-family: var(--sans); font-size: 13px; font-weight: 300;
-  color: #cc6666; letter-spacing: .04em; margin-top: 16px;
+  color: #ff9a9a; letter-spacing: .04em; margin-top: 16px;
 }
 
 .services-section-label {
@@ -265,13 +274,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .service-desc {
   font-family: var(--sans); font-size: 13px; font-weight: 300;
-  color: #aaaaaa; line-height: 1.8;
+  color: #e6e6ee; line-height: 1.8;
 }
 
 
 
 /* ── FOOTER ── */
 .foot {
+  background: rgba(8,10,30,0.55);
   border-top: 1px solid var(--ash);
   padding: 100px 64px 60px;
   display: flex; flex-direction: column; gap: 80px;
@@ -292,14 +302,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-brand .foot-line {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: var(--fog);
+  letter-spacing: .28em; text-transform: uppercase; color: #e6e6ee;
   margin-top: 16px;
 }
 .foot-divider { width: 1px; background: var(--ash); align-self: stretch; }
 .foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
 .foot-nav a {
   font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #d8d8d8;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-nav a:hover { color: var(--white); }
@@ -310,12 +320,12 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-copy {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #888888;
+  letter-spacing: .2em; color: #e6e6ee;
 }
 .foot-social { display: flex; gap: 36px; }
 .foot-social a {
   font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #cccccc;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-social a:hover { color: #ffffff; }
@@ -357,6 +367,20 @@ export default function ContactPage() {
   const [dot, setDot]       = useState({ x: -100, y: -100 });
   const [ring, setRing]     = useState({ x: -100, y: -100 });
   const [expand, setExpand] = useState(false);
+  const [show3D, setShow3D] = useState(false);
+
+  /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const run = () => setShow3D(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 200);
+    return () => clearTimeout(id);
+  }, []);
   const ringTarget          = useRef({ x: -100, y: -100 });
   const rafId               = useRef(null);
   const revealEls           = useRef([]);
@@ -435,6 +459,7 @@ export default function ContactPage() {
       <div id="cur-dot" className={expand ? "big" : ""} style={{ left: dot.x, top: dot.y }} />
       <div id="cur-ring" className={expand ? "expand" : ""} style={{ left: ring.x, top: ring.y }} />
       <div className="grain" aria-hidden="true" />
+      <Sky top="#070d24" mid="#0f2150" low="#1a3a7a" bottom="#25508f" glow="rgba(77,163,255,0.14)" />
 
       {/* ──────── NAVBAR ──────── */}
       <Navbar onEnter={onEnter} onLeave={onLeave} activePage="Contact" />
@@ -443,6 +468,11 @@ export default function ContactPage() {
       <section className="contact-hero">
         <div className="contact-hero-bg" aria-hidden="true" />
         <div className="contact-hero-vignette" aria-hidden="true" />
+        {show3D && (
+          <div aria-hidden="true" style={{ position:"absolute", inset:0, zIndex:2, pointerEvents:"none" }}>
+            <HeroScene variant="contact" accent="#4da3ff" />
+          </div>
+        )}
         <div className="contact-hero-inner">
           <div className="contact-hero-label">Contact</div>
           <h1 className="contact-hero-title">
@@ -590,7 +620,7 @@ export default function ContactPage() {
             <div className="foot-the">the</div>
             <div className="foot-moh"><span style={{ animation: "mohFooterGlow 3s ease-in-out infinite" }}>MOH</span></div>
             <div className="foot-line">Media &amp; Growth Company</div>
-            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#aaaaaa", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
+            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#e6e6ee", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
           </div>
           <div className="foot-divider" />
           <ul className="foot-nav rv rv-d1" ref={reveal}>
@@ -610,8 +640,8 @@ export default function ContactPage() {
 
         <div className="foot-bottom rv" ref={reveal}>
           <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-          <a href="/privacy" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
-          <a href="/refund" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
+          <a href="/privacy" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
+          <a href="/refund" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
           <div className="foot-social">
             <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
             <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>

@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import Sky from "../components/Sky";
+
+// 3D hero scene: client-only, loaded lazily (see effect in WorkPage).
+const HeroScene = dynamic(() => import("../components/HeroScene"), { ssr: false });
 
 /* ─────────────────────────────────────────────
    STYLES
@@ -38,6 +43,7 @@ const G = `
   --sans:   'DM Sans', 'Helvetica Neue', sans-serif;
 
   --ease-luxury: cubic-bezier(0.19, 1, 0.22, 1);
+  --edge-fade: linear-gradient(to bottom, transparent 0, #000 120px, #000 calc(100% - 120px), transparent 100%);
 }
 
 html { background: var(--ink); color: var(--pearl); overflow-x: hidden; scroll-behavior: smooth; }
@@ -72,6 +78,11 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   background-size: 200px 200px;
 }
 
+/* The fixed <Sky /> shows behind the whole page; brand entries are semi-transparent.
+   Footer sits above it (relative = no layout change). */
+.foot { position: relative; }
+.work-hero, .foot { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
+
 /* ── WORK HERO ── */
 .work-hero {
   min-height: 60vh;
@@ -85,12 +96,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
     linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
   background-size: 88px 88px;
+  -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade);
 }
 .work-hero-vignette {
   position: absolute; inset: 0; z-index: 1;
   background:
     radial-gradient(ellipse 70% 70% at 20% 50%, rgba(184,160,122,.04) 0%, transparent 65%),
-    linear-gradient(to bottom, rgba(3,3,3,.6) 0%, transparent 40%, rgba(3,3,3,.8) 100%);
+    linear-gradient(to bottom, rgba(3,3,3,.2) 0%, transparent 40%, rgba(3,3,3,.35) 100%);
+  -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade);
 }
 .work-hero-inner {
   position: relative; z-index: 3;
@@ -114,7 +127,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .work-hero-sub {
   font-family: var(--serif); font-size: clamp(16px, 1.8vw, 26px);
   font-weight: 400; font-style: italic;
-  color: #aaaaaa; line-height: 1.6; max-width: 640px;
+  color: #e6e6ee; line-height: 1.6; max-width: 640px;
   opacity: 0; animation: fadeUp 1s var(--ease-luxury) 1.1s forwards;
 }
 
@@ -122,14 +135,22 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 
 /* ── WORK LIST ── */
 .work-list {
-  border-top: 1px solid var(--ash);
+  border-top: 1px solid transparent;
   padding: 0 0 0;
 }
 .work-entry {
   padding: 80px 64px;
-  border-top: 1px solid rgba(255,255,255,0.06);
-  border-bottom: 1px solid var(--ash);
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  isolation: isolate;
 }
+/* Background tint (--entry-bg, set inline) on its own layer so only it fades at the edges */
+.work-entry::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--entry-bg);
+  -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade);
+}
+.work-entry > video { -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade); }
 .work-entry-brand {
   font-family: var(--serif); font-weight: 900; font-style: italic;
   font-size: clamp(80px, 12vw, 180px);
@@ -183,8 +204,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 
 /* ── FOOTER ── */
+.foot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(8,10,30,0.55);
+  -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade);
+}
 .foot {
-  border-top: 1px solid var(--ash);
+  isolation: isolate;
+  border-top: 1px solid transparent;
   padding: 100px 64px 60px;
   display: flex; flex-direction: column; gap: 80px;
 }
@@ -204,14 +231,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-brand .foot-line {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: var(--fog);
+  letter-spacing: .28em; text-transform: uppercase; color: #e6e6ee;
   margin-top: 16px;
 }
 .foot-divider { width: 1px; background: var(--ash); align-self: stretch; }
 .foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
 .foot-nav a {
   font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #d8d8d8;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-nav a:hover { color: var(--white); }
@@ -222,12 +249,12 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-copy {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #888888;
+  letter-spacing: .2em; color: #e6e6ee;
 }
 .foot-social { display: flex; gap: 36px; }
 .foot-social a {
   font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #cccccc;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-social a:hover { color: #ffffff; }
@@ -270,6 +297,18 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .rv-d2 { transition-delay:.22s }
 .rv-d3 { transition-delay:.36s }
 
+/* ── 3D TILT (brand name + case-study link) ──
+   Uses the standalone \`rotate\` property so it composes with the reveal \`transform\`
+   and keeps the reveal timing untouched. Set from JS on desktop with motion allowed. */
+.work-entry-brand.rv {
+  transform-origin: left center;
+  transition: opacity 1.1s var(--ease-luxury), transform 1.1s var(--ease-luxury), rotate .25s ease-out;
+}
+.work-entry-cta.rv {
+  transform-origin: left center;
+  transition: opacity 1.1s var(--ease-luxury) .22s, transform 1.1s var(--ease-luxury) .22s, rotate .25s ease-out 0s;
+}
+
 /* ── MOBILE ── */
 @media(max-width:960px) {
   .work-hero { padding:0 28px; }
@@ -294,7 +333,7 @@ const WORKS = [
     tags:      "Programmatic · DV360 · Brand Awareness · 2023",
     desc:      "One billion people saw what we made.",
     href:      "/work/bmw",
-    bg:        "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,60,150,0.12) 0%, transparent 70%), #080810",
+    bg:        "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,60,150,0.12) 0%, transparent 70%), rgba(8,8,16,0.6)",
     watermark: "BMW",
     logoSrc:   "/bmw.png",
     videoBg:   "/bmw-section.mp4",
@@ -305,7 +344,7 @@ const WORKS = [
     tags:    "LinkedIn · B2B Lead Gen · Real Estate · India",
     desc:    "684 decision-makers walked in. 28% more qualified than before.",
     href:    "/work/godrej",
-    bg:      "linear-gradient(rgba(0,80,40,0.08),rgba(0,80,40,0.08)),#0a0f0a",
+    bg:      "linear-gradient(rgba(0,80,40,0.08),rgba(0,80,40,0.08)),rgba(10,15,10,0.6)",
   },
   {
     brand:   "H&M",
@@ -313,7 +352,7 @@ const WORKS = [
     tags:    "Meta · Facebook · Instagram · Brand Recall",
     desc:    "48 lakh impressions. 1 in 4 people remembered the brand.",
     href:    "/work/hm",
-    bg:      "linear-gradient(rgba(120,0,20,0.08),rgba(120,0,20,0.08)),#0f0a0a",
+    bg:      "linear-gradient(rgba(120,0,20,0.08),rgba(120,0,20,0.08)),rgba(15,10,10,0.6)",
     videoBg: "/hm-section.mp4",
   },
   {
@@ -322,7 +361,7 @@ const WORKS = [
     tags:    "Meta · Facebook · Instagram · Local Campaign",
     desc:    "12.5 lakh impressions. NCR noticed.",
     href:    "/work/hira",
-    bg:      "linear-gradient(rgba(120,80,0,0.08),rgba(120,80,0,0.08)),#0f0d08",
+    bg:      "linear-gradient(rgba(120,80,0,0.08),rgba(120,80,0,0.08)),rgba(15,13,8,0.6)",
   },
 ];
 
@@ -334,6 +373,64 @@ export default function WorkPage() {
   const [dot, setDot]       = useState({ x: -100, y: -100 });
   const [ring, setRing]     = useState({ x: -100, y: -100 });
   const [expand, setExpand] = useState(false);
+  const [show3D, setShow3D] = useState(false);
+
+  /** Subtle 3D tilt (max 6deg) on each brand name + case-study link, following the mouse over its section.
+   *  Desktop with a fine pointer only; skipped when reduced motion is on. */
+  useEffect(() => {
+    const ok =
+      window.matchMedia("(min-width: 768px)").matches &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    if (!ok) return;
+
+    const MAX = 6; // degrees
+    const cleanups = [];
+    document.querySelectorAll(".work-entry").forEach((entry) => {
+      const targets = entry.querySelectorAll(".work-entry-brand, .work-entry-cta");
+      let raf = 0;
+      const apply = (value) => targets.forEach((t) => { t.style.rotate = value; });
+
+      const onMove = (e) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const r = entry.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / r.width) * 2 - 1;   // -1..1
+          const ny = ((e.clientY - r.top) / r.height) * 2 - 1;   // -1..1
+          const ax = -ny * MAX; // rotateX degrees
+          const ay = nx * MAX;  // rotateY degrees
+          const mag = Math.hypot(ax, ay);
+          if (mag < 0.01) return apply("none");
+          const angle = Math.min(MAX, mag);
+          apply(`${ax / mag} ${ay / mag} 0 ${angle}deg`); // axis-angle ≈ rotateX(ax) rotateY(ay)
+        });
+      };
+      const onLeave = () => { cancelAnimationFrame(raf); apply("none"); };
+
+      entry.addEventListener("mousemove", onMove);
+      entry.addEventListener("mouseleave", onLeave);
+      cleanups.push(() => {
+        cancelAnimationFrame(raf);
+        entry.removeEventListener("mousemove", onMove);
+        entry.removeEventListener("mouseleave", onLeave);
+        apply("none");
+      });
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
+  /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const run = () => setShow3D(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 200);
+    return () => clearTimeout(id);
+  }, []);
   const ringTarget          = useRef({ x: -100, y: -100 });
   const rafId               = useRef(null);
   const revealEls           = useRef([]);
@@ -382,6 +479,7 @@ export default function WorkPage() {
       <div id="cur-dot" className={expand ? "big" : ""} style={{ left: dot.x, top: dot.y }} />
       <div id="cur-ring" className={expand ? "expand" : ""} style={{ left: ring.x, top: ring.y }} />
       <div className="grain" aria-hidden="true" />
+      <Sky top="#0d0a2a" mid="#261a5a" low="#3f2078" bottom="#5a2a8a" glow="rgba(139,92,246,0.16)" />
 
       {/* ──────── NAVBAR ──────── */}
       <Navbar onEnter={onEnter} onLeave={onLeave} activePage="Work" />
@@ -390,6 +488,11 @@ export default function WorkPage() {
       <section className="work-hero">
         <div className="work-hero-bg" aria-hidden="true" />
         <div className="work-hero-vignette" aria-hidden="true" />
+        {show3D && (
+          <div aria-hidden="true" style={{ position:"absolute", inset:0, zIndex:2, pointerEvents:"none" }}>
+            <HeroScene variant="work" accent="#8b5cf6" />
+          </div>
+        )}
         <div className="work-hero-inner">
           <div className="work-hero-label">Our Work</div>
           <h1 className="work-hero-title">Selected Work.</h1>
@@ -400,7 +503,7 @@ export default function WorkPage() {
       {/* ──────── WORK LIST ──────── */}
       <section className="work-list">
         {WORKS.map(({ brand, country, tags, desc, href, bg, watermark, logoSrc, videoBg }) => (
-          <article key={brand} className="work-entry" style={{ background: bg, position: "relative", overflow: "hidden" }}>
+          <article key={brand} className="work-entry" style={{ "--entry-bg": bg, position: "relative", overflow: "hidden" }}>
             {videoBg && (
               <video autoPlay muted loop playsInline style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:0.12,zIndex:0,pointerEvents:'none'}}>
                 <source src={videoBg} type="video/mp4" />
@@ -429,7 +532,7 @@ export default function WorkPage() {
                 userSelect: "none", zIndex: 0, overflow: "hidden",
               }}>{watermark}</div>
             )}
-            <div style={{ position: "relative", zIndex: 1 }}>
+            <div style={{ position: "relative", zIndex: 1, perspective: "1000px" }}>
               <span className="work-entry-brand rv" ref={reveal}>{brand}</span>
               <div className="work-entry-country rv" ref={reveal}>{country}</div>
               <div className="work-entry-tags rv rv-d1" ref={reveal}>{tags}</div>
