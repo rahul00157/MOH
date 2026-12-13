@@ -1,5 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+
+// 3D hero scene: client-only, loaded lazily (see effect in TheMOHHomepage).
+const HeroScene = dynamic(() => import("../components/HeroScene"), { ssr: false });
 
 /* ─────────────────────────────────────────────
    GLOBAL STYLES
@@ -637,6 +641,20 @@ export default function TheMOHHomepage() {
   const ringTarget              = useRef({ x: -100, y: -100 });
   const rafId                   = useRef(null);
   const revealEls               = useRef([]);
+  const [show3D, setShow3D]     = useState(false);
+
+  /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const run = () => setShow3D(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 200);
+    return () => clearTimeout(id);
+  }, []);
 
   /** Tracks mouse position for the dot cursor and lerps the ring cursor via RAF. */
   useEffect(() => {
@@ -702,6 +720,11 @@ export default function TheMOHHomepage() {
         </video>
         <div className="hero-grid" aria-hidden="true" />
         <div className="hero-vignette" aria-hidden="true" />
+        {show3D && (
+          <div aria-hidden="true" style={{ position:"absolute", inset:0, zIndex:2, pointerEvents:"none" }}>
+            <HeroScene />
+          </div>
+        )}
 
         {/* Logo watermark */}
         <div aria-hidden="true" style={{
