@@ -193,7 +193,7 @@ export default function CaseStudy({ study }) {
 
       {/* ──────── HERO ──────── */}
       <section className="cs-hero">
-        <img src={watermark} className="cs-hero-wm" alt="" aria-hidden="true" />
+        {watermark && <img src={watermark} className="cs-hero-wm" alt="" aria-hidden="true" />}
         <div className="cs-hero-back">
           <a href="/work" className="cs-back" onMouseEnter={onEnter} onMouseLeave={onLeave}>← Back to Work</a>
         </div>
