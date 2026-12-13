@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import useCursor from "../hooks/useCursor";
 import useReveal from "../hooks/useReveal";
 import Sky from "../components/Sky";
@@ -40,7 +41,7 @@ body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 }
 @keyframes gridIn { from{opacity:0} to{opacity:1} }
 /* Sections sit above the fixed <Sky /> layer (relative = no layout change) */
-.ticker, .svc, .work, .philo, .foot { position: relative; }
+.ticker, .svc, .work, .philo { position: relative; }
 .hero-vignette {
   position: absolute; inset: 0; z-index: 1;
   background:
@@ -389,57 +390,6 @@ body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 }
 .philo-card:hover .philo-desc { color: #e6e6ee; }
 
-/* ── FOOTER ── */
-.foot {
-  background: rgba(8,10,30,0.55);
-  border-top: 1px solid var(--ash);
-  padding: 100px 64px 60px;
-  display: flex; flex-direction: column; gap: 80px;
-}
-.foot-top {
-  display: grid; grid-template-columns: 1fr auto 1fr;
-  align-items: start; gap: 80px;
-}
-.foot-brand .foot-the {
-  font-family: var(--sans); font-size: 9px; font-weight: 300;
-  letter-spacing: .55em; text-transform: uppercase; color: var(--gold);
-  margin-bottom: 4px;
-}
-.foot-brand .foot-moh {
-  font-family: var(--serif); font-size: 56px; font-weight: 900;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--white);
-  line-height: 1;
-}
-.foot-brand .foot-line {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: #e6e6ee;
-  margin-top: 16px;
-}
-.foot-divider { width:1px; background: var(--ash); align-self: stretch; }
-.foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
-.foot-nav a {
-  font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
-  text-decoration: none; transition: color .3s;
-}
-.foot-nav a:hover { color: var(--white); }
-.foot-bottom {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-top: 48px; border-top: 1px solid var(--ash);
-  gap: 24px; flex-wrap: wrap;
-}
-.foot-copy {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #e6e6ee;
-}
-.foot-social { display: flex; gap: 36px; }
-.foot-social a {
-  font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
-  text-decoration: none; transition: color .3s;
-}
-.foot-social a:hover { color: #ffffff; }
-
 /* ── ANIMATIONS ── */
 .rv-d4 { transition-delay: .5s }
 
@@ -486,12 +436,7 @@ body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
   .wcard-ttl { font-size:clamp(20px,5vw,32px); }
   .philo { grid-template-columns:1fr; }
   .philo-card { border-right:none; border-bottom:1px solid var(--ash); padding:72px 28px; }
-  .foot { padding:80px 28px 48px; }
-  .foot-top { grid-template-columns:1fr; }
-  .foot-divider { display:none; }
-  .foot-nav { align-items:flex-start; }
-  .foot-bottom { flex-direction:column; align-items:flex-start; }
-}
+          }
 @media(max-width:600px){
   .hero-hl { font-size: clamp(56px, 16vw, 96px); }
 }
@@ -500,15 +445,6 @@ body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 /* ─────────────────────────────────────────────
    DATA
 ───────────────────────────────────────────── */
-
-/** Navigation labels rendered in the navbar and footer nav list. */
-const NAV_ITEMS = [
-  { label: "Home",       href: "/" },
-  { label: "About Us",   href: "/about" },
-  { label: "What We Do", href: "/services" },
-  { label: "Work",       href: "/work" },
-  { label: "Contact",    href: "/contact" },
-];
 
 /** Marquee labels cycling continuously in the ticker strip. */
 const TICKER_ITEMS = ["Attention Marketing", "Performance Growth", "Creative & Visual", "Founder Branding", "Digital Infrastructure", "Full Growth System", "Media & Growth", "India · USA · UAE · Canada"];
@@ -802,35 +738,7 @@ export default function TheMOHHomepage() {
       </section>
 
       {/* ──────── FOOTER ──────── */}
-      <footer className="foot">
-        <div className="foot-top">
-          <div className="foot-brand rv" ref={reveal}>
-            <div className="foot-the">the</div>
-            <div className="foot-moh">MOH</div>
-            <div className="foot-line">Media & Growth Company</div>
-            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#e6e6ee", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
-          </div>
-          <div className="foot-divider" />
-          <ul className="foot-nav rv rv-d1" ref={reveal}>
-            {[...NAV_ITEMS, { label: "Let's Talk", href: "/contact" }].map(n => (
-              <li key={n.label}>
-                <a href={n.href} onMouseEnter={onEnter} onMouseLeave={onLeave}>{n.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="foot-bottom rv" ref={reveal}>
-          <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-          <a href="/privacy" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
-          <a href="/refund" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
-          <div className="foot-social">
-            <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
-            <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>
-            <a href="https://x.com/themohmedia" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>X (Twitter)</a>
-          </div>
-        </div>
-      </footer>
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import useCursor from "../hooks/useCursor";
 import useReveal from "../hooks/useReveal";
 
@@ -53,7 +54,6 @@ const G = `
 
 @keyframes fadeUp { from{ opacity:0; transform:translateY(32px) } to{ opacity:1; transform:translateY(0) } }
 
-
 /* ── REFUND CONTENT ── */
 .refund-content-wrap {
   background: #f5f5f5;
@@ -89,71 +89,19 @@ const G = `
   margin: 48px 0;
 }
 
-/* ── FOOTER ── */
-.foot {
-  border-top: 1px solid var(--ash);
-  padding: 100px 64px 60px;
-  display: flex; flex-direction: column; gap: 80px;
-}
-.foot-top {
-  display: grid; grid-template-columns: 1fr auto 1fr;
-  align-items: start; gap: 80px;
-}
-.foot-brand .foot-the {
-  font-family: var(--sans); font-size: 9px; font-weight: 300;
-  letter-spacing: .55em; text-transform: uppercase; color: var(--gold);
-  margin-bottom: 4px;
-}
-.foot-brand .foot-moh {
-  font-family: var(--serif); font-size: 56px; font-weight: 900;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--white);
-  line-height: 1;
-}
-.foot-brand .foot-line {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: var(--fog);
-  margin-top: 16px;
-}
-.foot-divider { width: 1px; background: var(--ash); align-self: stretch; }
-.foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
-.foot-nav a {
-  font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #d8d8d8;
-  text-decoration: none; transition: color .3s;
-}
-.foot-nav a:hover { color: var(--white); }
-.foot-bottom {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-top: 48px; border-top: 1px solid var(--ash);
-  gap: 24px; flex-wrap: wrap;
-}
-.foot-copy {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #888888;
-}
-.foot-social { display: flex; gap: 36px; }
-.foot-social a {
-  font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #cccccc;
-  text-decoration: none; transition: color .3s;
-}
-.foot-social a:hover { color: #ffffff; }
-@keyframes mohFooterGlow {
-  0%,100%{ color:#ffffff; text-shadow:none; }
-  50%{ color:#e8d9be; text-shadow: 0 0 40px rgba(184,160,122,0.4), 0 0 80px rgba(184,160,122,0.2); }
-}
-
 /* ── MOBILE ── */
+/* ── FOOTER (this page: plain footer, no overlay; greyer text) ── */
+.foot { background: none; position: static; }
+.foot-brand .foot-line { color: var(--fog); }
+.foot-copy { color: #888888; }
+.foot-nav a { color: #d8d8d8; }
+.foot-social a { color: #cccccc; }
+
 @media(max-width:960px) {
   .refund-hero { padding:0 28px; }
   .refund-content { padding:0 28px; }
   .refund-content-wrap { padding:60px 0; }
-  .foot { padding:80px 28px 48px; }
-  .foot-top { grid-template-columns:1fr; }
-  .foot-divider { display:none; }
-  .foot-nav { align-items:flex-start; }
-  .foot-bottom { flex-direction:column; align-items:flex-start; }
-}
+          }
 `;
 
 export default function RefundPage() {
@@ -238,40 +186,7 @@ export default function RefundPage() {
       </div>
 
       {/* ──────── FOOTER ──────── */}
-      <footer className="foot">
-        <div className="foot-top">
-          <div className="foot-brand rv" ref={reveal}>
-            <div className="foot-the">the</div>
-            <div className="foot-moh"><span style={{ animation: "mohFooterGlow 3s ease-in-out infinite" }}>MOH</span></div>
-            <div className="foot-line">Media &amp; Growth Company</div>
-            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#aaaaaa", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
-          </div>
-          <div className="foot-divider" />
-          <ul className="foot-nav rv rv-d1" ref={reveal}>
-            {[
-              { label: "Home",       href: "/" },
-              { label: "About Us",   href: "/about" },
-              { label: "What We Do", href: "/services" },
-              { label: "Work",       href: "/work" },
-              { label: "Contact",    href: "/contact" },
-            ].map(({ label, href }) => (
-              <li key={label}>
-                <a href={href} onMouseEnter={onEnter} onMouseLeave={onLeave}>{label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="foot-bottom rv" ref={reveal}>
-          <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-          <a href="/privacy" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
-          <div className="foot-social">
-            <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
-            <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>
-            <a href="https://x.com/themohmedia" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>X</a>
-          </div>
-        </div>
-      </footer>
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} glowMoh locationColor="#aaaaaa" letsTalk={false} policyLinks={[{ label: "Privacy Policy", href: "/privacy", color: "#555555" }]} xLabel="X" />
     </>
   );
 }

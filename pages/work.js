@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import useCursor from "../hooks/useCursor";
 import useReveal from "../hooks/useReveal";
 import Sky from "../components/Sky";
@@ -22,7 +23,6 @@ const G = `
 
 /* The fixed <Sky /> shows behind the whole page; brand entries are semi-transparent.
    Footer sits above it (relative = no layout change). */
-.foot { position: relative; }
 .work-hero, .foot { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 
 /* ── WORK HERO ── */
@@ -145,62 +145,6 @@ const G = `
   50%       { color: #e8d9be; text-shadow: 0 0 20px rgba(184,160,122,0.6); }
 }
 
-/* ── FOOTER ── */
-.foot::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: rgba(8,10,30,0.55);
-  -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade);
-}
-.foot {
-  isolation: isolate;
-  border-top: 1px solid transparent;
-  padding: 100px 64px 60px;
-  display: flex; flex-direction: column; gap: 80px;
-}
-.foot-top {
-  display: grid; grid-template-columns: 1fr auto 1fr;
-  align-items: start; gap: 80px;
-}
-.foot-brand .foot-the {
-  font-family: var(--sans); font-size: 9px; font-weight: 300;
-  letter-spacing: .55em; text-transform: uppercase; color: var(--gold);
-  margin-bottom: 4px;
-}
-.foot-brand .foot-moh {
-  font-family: var(--serif); font-size: 56px; font-weight: 900;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--white);
-  line-height: 1;
-}
-.foot-brand .foot-line {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: #e6e6ee;
-  margin-top: 16px;
-}
-.foot-divider { width: 1px; background: var(--ash); align-self: stretch; }
-.foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
-.foot-nav a {
-  font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
-  text-decoration: none; transition: color .3s;
-}
-.foot-nav a:hover { color: var(--white); }
-.foot-bottom {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-top: 48px; border-top: 1px solid var(--ash);
-  gap: 24px; flex-wrap: wrap;
-}
-.foot-copy {
-  font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #e6e6ee;
-}
-.foot-social { display: flex; gap: 36px; }
-.foot-social a {
-  font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
-  text-decoration: none; transition: color .3s;
-}
-.foot-social a:hover { color: #ffffff; }
-
 /* ── ENTRY ANIMATIONS ── */
 @keyframes curtainReveal {
   0%   { clip-path: inset(0 0 100% 0); opacity: 0; }
@@ -232,7 +176,6 @@ const G = `
   opacity: 0;
 }
 
-
 /* ── 3D TILT (brand name + case-study link) ──
    Uses the standalone \`rotate\` property so it composes with the reveal \`transform\`
    and keeps the reveal timing untouched. Set from JS on desktop with motion allowed. */
@@ -246,16 +189,19 @@ const G = `
 }
 
 /* ── MOBILE ── */
+/* ── FOOTER (this page: overlay on a masked layer, fading top edge) ── */
+.foot { background: none; border-top: 1px solid transparent; isolation: isolate; }
+.foot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(8,10,30,0.55);
+  -webkit-mask-image: var(--edge-fade); mask-image: var(--edge-fade);
+}
+
 @media(max-width:960px) {
   .work-hero { padding:0 28px; }
   .work-list { padding:0; }
   .work-entry { padding:60px 28px; }
-  .foot { padding:80px 28px 48px; }
-  .foot-top { grid-template-columns:1fr; }
-  .foot-divider { display:none; }
-  .foot-nav { align-items:flex-start; }
-  .foot-bottom { flex-direction:column; align-items:flex-start; }
-}
+          }
 `;
 
 /* ─────────────────────────────────────────────
@@ -458,38 +404,7 @@ export default function WorkPage() {
       </section>
 
       {/* ──────── FOOTER ──────── */}
-      <footer className="foot">
-        <div className="foot-top">
-          <div className="foot-brand rv" ref={reveal}>
-            <div className="foot-the">the</div>
-            <div className="foot-moh">MOH</div>
-            <div className="foot-line">Media &amp; Growth Company — India</div>
-          </div>
-          <div className="foot-divider" />
-          <ul className="foot-nav rv rv-d1" ref={reveal}>
-            {[
-              { label: "Home",       href: "/" },
-              { label: "About Us",   href: "/about" },
-              { label: "What We Do", href: "/services" },
-              { label: "Work",       href: "/work" },
-              { label: "Contact",    href: "/contact" },
-            ].map(({ label, href }) => (
-              <li key={label}>
-                <a href={href} onMouseEnter={onEnter} onMouseLeave={onLeave}>{label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="foot-bottom rv" ref={reveal}>
-          <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-          <div className="foot-social">
-            <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
-            <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>
-            <a href="https://x.com/themohmedia" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>X</a>
-          </div>
-        </div>
-      </footer>
+      <Footer onEnter={onEnter} onLeave={onLeave} reveal={reveal} tagline="Media & Growth Company — India" showLocations={false} letsTalk={false} policyLinks={[]} xLabel="X" />
     </>
   );
 }
