@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import Sky from "../components/Sky";
+
+// 3D hero scene: client-only, loaded lazily (see effect in AboutPage).
+const HeroScene = dynamic(() => import("../components/HeroScene"), { ssr: false });
 
 /* ─────────────────────────────────────────────
    STYLES
@@ -42,7 +47,8 @@ const G = `
   --ease-luxury: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-html { background: var(--ink); color: var(--pearl); overflow-x: hidden; scroll-behavior: smooth; }
+html { background: var(--ink); color: #e6e6ee; overflow-x: hidden; scroll-behavior: smooth; }
+body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 body { background: var(--ink); font-family: var(--sans); font-weight: 300; cursor: none; }
 
 ::selection { background: var(--gold-dim); color: var(--white); }
@@ -74,6 +80,9 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   background-size: 200px 200px;
 }
 
+/* Sections sit above the fixed <Sky /> layer (relative = no layout change) */
+.about-hero, .story, .beliefs, .cta, .foot { position: relative; }
+
 /* ── ABOUT HERO ── */
 .about-hero {
   min-height: 60vh;
@@ -92,7 +101,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   position: absolute; inset: 0; z-index: 1;
   background:
     radial-gradient(ellipse 70% 70% at 20% 50%, rgba(184,160,122,.04) 0%, transparent 65%),
-    linear-gradient(to bottom, rgba(3,3,3,.6) 0%, transparent 40%, rgba(3,3,3,.8) 100%);
+    linear-gradient(to bottom, rgba(3,3,3,.2) 0%, transparent 40%, rgba(3,3,3,.35) 100%);
 }
 .about-hero-inner {
   position: relative; z-index: 3;
@@ -113,11 +122,11 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   margin-bottom: 48px;
   opacity: 0; animation: fadeUp 1.2s var(--ease-luxury) .7s forwards;
 }
-.about-hero-title em { font-style: italic; color: var(--haze); }
+.about-hero-title em { font-style: italic; color: #e6e6ee; }
 .about-hero-sub {
   font-family: var(--serif); font-size: clamp(16px, 1.8vw, 26px);
   font-weight: 400; font-style: italic;
-  color: #aaaaaa; line-height: 1.6; max-width: 640px;
+  color: #e6e6ee; line-height: 1.6; max-width: 640px;
   opacity: 0; animation: fadeUp 1s var(--ease-luxury) 1.1s forwards;
 }
 
@@ -162,7 +171,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .story-intro {
   font-family: var(--sans); font-weight: 300;
   font-size: clamp(14px, 1.4vw, 18px);
-  color: #aaaaaa; line-height: 1.5;
+  color: #e6e6ee; line-height: 1.5;
   margin-bottom: 16px;
 }
 .story-box {
@@ -172,7 +181,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .story-box-line {
   font-family: var(--sans); font-weight: 300;
   font-size: 14px;
-  color: #cccccc; line-height: 1.5;
+  color: #e6e6ee; line-height: 1.5;
   display: flex; align-items: baseline; gap: 12px;
   opacity: 0;
 }
@@ -192,7 +201,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .story-question {
   font-family: var(--sans); font-weight: 300;
   font-size: clamp(14px, 1.4vw, 18px);
-  color: #aaaaaa; line-height: 1.5;
+  color: #e6e6ee; line-height: 1.5;
   margin-bottom: 16px;
 }
 .story-noise {
@@ -272,11 +281,11 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   color: var(--white); max-width: 900px;
   margin-bottom: 32px;
 }
-.cta-heading em { font-style: italic; color: var(--haze); }
+.cta-heading em { font-style: italic; color: #e6e6ee; }
 .cta-sub {
   font-family: var(--serif); font-size: clamp(16px, 1.8vw, 26px);
   font-weight: 400; font-style: italic;
-  color: var(--mist); margin-bottom: 64px;
+  color: #e6e6ee; margin-bottom: 64px;
 }
 .cta-btn {
   display: inline-flex; align-items: center; gap: 14px;
@@ -295,6 +304,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 
 /* ── FOOTER ── */
 .foot {
+  background: rgba(8,10,30,0.55);
   border-top: 1px solid var(--ash);
   padding: 100px 64px 60px;
   display: flex; flex-direction: column; gap: 80px;
@@ -315,14 +325,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-brand .foot-line {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: var(--fog);
+  letter-spacing: .28em; text-transform: uppercase; color: #e6e6ee;
   margin-top: 16px;
 }
 .foot-divider { width:1px; background: var(--ash); align-self: stretch; }
 .foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
 .foot-nav a {
   font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #d8d8d8;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-nav a:hover { color: var(--white); }
@@ -333,12 +343,12 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-copy {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #888888;
+  letter-spacing: .2em; color: #e6e6ee;
 }
 .foot-social { display: flex; gap: 36px; }
 .foot-social a {
   font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #cccccc;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-social a:hover { color: #ffffff; }
@@ -385,6 +395,20 @@ export default function AboutPage() {
   const [ring, setRing]       = useState({ x: -100, y: -100 });
   const [expand, setExpand]   = useState(false);
   const [openBelief, setOpenBelief] = useState(null);
+  const [show3D, setShow3D]   = useState(false);
+
+  /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const run = () => setShow3D(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 200);
+    return () => clearTimeout(id);
+  }, []);
   const ringTarget          = useRef({ x: -100, y: -100 });
   const rafId               = useRef(null);
   const revealEls           = useRef([]);
@@ -437,6 +461,7 @@ export default function AboutPage() {
       <div id="cur-dot" className={expand ? "big" : ""} style={{ left: dot.x, top: dot.y }} />
       <div id="cur-ring" className={expandClass(expand)} style={{ left: ring.x, top: ring.y }} />
       <div className="grain" aria-hidden="true" />
+      <Sky top="#0d0f2a" mid="#2a1646" low="#5a2048" bottom="#8a3a3a" glow="rgba(255,122,89,0.15)" />
 
       {/* ──────── NAVBAR ──────── */}
       <Navbar onEnter={onEnter} onLeave={onLeave} activePage="About Us" />
@@ -445,6 +470,11 @@ export default function AboutPage() {
       <section className="about-hero">
         <div className="about-hero-bg" aria-hidden="true" />
         <div className="about-hero-vignette" aria-hidden="true" />
+        {show3D && (
+          <div aria-hidden="true" style={{ position:"absolute", inset:0, zIndex:2, pointerEvents:"none" }}>
+            <HeroScene variant="about" accent="#ff7a59" />
+          </div>
+        )}
         <div className="about-hero-inner">
           <div className="about-hero-label">About Us</div>
           <h1 className="about-hero-title">
@@ -517,7 +547,7 @@ export default function AboutPage() {
                 <span onClick={() => setOpenBelief(openBelief === 0 ? null : 0)} style={{ color: 'var(--gold)', fontStyle: 'italic', cursor: 'pointer', textDecorationLine: 'underline', textDecorationStyle: 'dotted', animation: 'howPulse 2s ease-in-out infinite', background: 'rgba(184,160,122,0.12)', padding: '2px 8px', borderRadius: '2px' }}>— How?</span>
               </div>
               <div style={{ maxHeight: openBelief === 0 ? '200px' : '0', overflow: 'hidden', transition: 'max-height 0.5s ease' }}>
-                <p style={{ fontFamily: 'var(--sans)', fontSize: '14px', color: '#aaaaaa', lineHeight: 1.8, padding: '16px 0 16px 50px', borderLeft: '2px solid var(--gold-dim)' }}>
+                <p style={{ fontFamily: 'var(--sans)', fontSize: '14px', color: '#e6e6ee', lineHeight: 1.8, padding: '16px 0 16px 50px', borderLeft: '2px solid var(--gold-dim)' }}>
                   A clinic and a D2C brand are not just different businesses — they have different audiences, different platforms, different buying triggers, and different metrics that matter. What works for one will fail for the other. Same SEO strategy? Won't work. Same paid platform? Wrong move. Same content approach? Waste of money. We build from scratch — every single time.
                 </p>
               </div>
@@ -532,7 +562,7 @@ export default function AboutPage() {
                 <span onClick={() => setOpenBelief(openBelief === 1 ? null : 1)} style={{ color: 'var(--gold)', fontStyle: 'italic', cursor: 'pointer', textDecorationLine: 'underline', textDecorationStyle: 'dotted', animation: 'howPulse 2s ease-in-out infinite', background: 'rgba(184,160,122,0.12)', padding: '2px 8px', borderRadius: '2px' }}>— How?</span>
               </div>
               <div style={{ maxHeight: openBelief === 1 ? '200px' : '0', overflow: 'hidden', transition: 'max-height 0.5s ease' }}>
-                <p style={{ fontFamily: 'var(--sans)', fontSize: '14px', color: '#aaaaaa', lineHeight: 1.8, padding: '16px 0 16px 50px', borderLeft: '2px solid var(--gold-dim)' }}>
+                <p style={{ fontFamily: 'var(--sans)', fontSize: '14px', color: '#e6e6ee', lineHeight: 1.8, padding: '16px 0 16px 50px', borderLeft: '2px solid var(--gold-dim)' }}>
                   Posting 3 times a week is not a strategy. Running Google Ads is not a strategy. These are just tasks. A real system connects your content, your ads, your audience, and your goal into one engine — where every part feeds the other. That's what we build.
                 </p>
               </div>
@@ -547,7 +577,7 @@ export default function AboutPage() {
                 <span onClick={() => setOpenBelief(openBelief === 2 ? null : 2)} style={{ color: 'var(--gold)', fontStyle: 'italic', cursor: 'pointer', textDecorationLine: 'underline', textDecorationStyle: 'dotted', animation: 'howPulse 2s ease-in-out infinite', background: 'rgba(184,160,122,0.12)', padding: '2px 8px', borderRadius: '2px' }}>— How?</span>
               </div>
               <div style={{ maxHeight: openBelief === 2 ? '200px' : '0', overflow: 'hidden', transition: 'max-height 0.5s ease' }}>
-                <p style={{ fontFamily: 'var(--sans)', fontSize: '14px', color: '#aaaaaa', lineHeight: 1.8, padding: '16px 0 16px 50px', borderLeft: '2px solid var(--gold-dim)' }}>
+                <p style={{ fontFamily: 'var(--sans)', fontSize: '14px', color: '#e6e6ee', lineHeight: 1.8, padding: '16px 0 16px 50px', borderLeft: '2px solid var(--gold-dim)' }}>
                   Most agencies go live on Day 1. We don't touch the ad account until we know exactly who we're talking to — what they scroll, what they ignore, what makes them stop, and what makes them buy. Spending money before knowing your audience is not marketing. It's guessing.
                 </p>
               </div>
@@ -581,7 +611,7 @@ export default function AboutPage() {
             <div className="foot-the">the</div>
             <div className="foot-moh"><span style={{ animation: "mohFooterGlow 3s ease-in-out infinite" }}>MOH</span></div>
             <div className="foot-line">Media &amp; Growth Company</div>
-            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#aaaaaa", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
+            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#e6e6ee", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
           </div>
           <div className="foot-divider" />
           <ul className="foot-nav rv rv-d1" ref={reveal}>
@@ -601,8 +631,8 @@ export default function AboutPage() {
 
         <div className="foot-bottom rv" ref={reveal}>
           <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-          <a href="/privacy" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
-          <a href="/refund" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
+          <a href="/privacy" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
+          <a href="/refund" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
           <div className="foot-social">
             <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
             <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>

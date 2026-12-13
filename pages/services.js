@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import Sky from "../components/Sky";
+
+// 3D hero scene: client-only, loaded lazily (see effect in ServicesPage).
+const HeroScene = dynamic(() => import("../components/HeroScene"), { ssr: false });
 
 /* ─────────────────────────────────────────────
    STYLES
@@ -26,7 +31,8 @@ const G = `
   --ease-luxury: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-html { background: var(--ink); color: var(--pearl); overflow-x: hidden; scroll-behavior: smooth; }
+html { background: var(--ink); color: #e6e6ee; overflow-x: hidden; scroll-behavior: smooth; }
+body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 body { background: var(--ink); font-family: var(--sans); font-weight: 300; cursor: none; }
 
 ::selection { background: var(--gold-dim); color: var(--white); }
@@ -57,6 +63,9 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   background-size: 200px 200px;
 }
 
+/* Sections sit above the fixed <Sky /> layer (relative = no layout change) */
+.sv-hero, .sv-section, .sv-close, .foot { position: relative; }
+
 /* ── HERO ── */
 .sv-hero {
   min-height: 60vh; position: relative; overflow: hidden;
@@ -75,7 +84,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   position: absolute; inset: 0; z-index: 1;
   background:
     radial-gradient(ellipse 70% 80% at 15% 50%, rgba(184,160,122,.04) 0%, transparent 65%),
-    linear-gradient(to bottom, rgba(3,3,3,.5) 0%, transparent 40%, rgba(3,3,3,.9) 100%);
+    linear-gradient(to bottom, rgba(3,3,3,.2) 0%, transparent 40%, rgba(3,3,3,.35) 100%);
 }
 .sv-hero-inner {
   position: relative; z-index: 3;
@@ -99,7 +108,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .sv-hero-sub {
   font-family: var(--serif); font-size: clamp(18px, 2vw, 28px);
   font-weight: 400; font-style: italic;
-  color: #888; line-height: 1.5; max-width: 580px;
+  color: #e6e6ee; line-height: 1.5; max-width: 580px;
   opacity: 0; animation: svFadeUp 1.2s var(--ease-luxury) 1.2s forwards;
 }
 
@@ -132,14 +141,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .sv-section-desc {
   font-family: var(--serif); font-weight: 400;
   font-size: clamp(18px, 2vw, 26px);
-  color: #aaaaaa; line-height: 1.75; letter-spacing: -.01em;
+  color: #e6e6ee; line-height: 1.75; letter-spacing: -.01em;
 }
 .sv-subs {
   display: flex; flex-direction: column; gap: 0;
 }
 .sv-sub {
   font-family: var(--sans); font-size: 13px; font-weight: 300;
-  letter-spacing: .25em; text-transform: uppercase; color: var(--pearl);
+  letter-spacing: .25em; text-transform: uppercase; color: #e6e6ee;
   padding: 20px 0;
   border-bottom: 1px solid var(--ash);
   display: flex; align-items: center; gap: 16px;
@@ -165,7 +174,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .sv-close-sub {
   font-family: var(--sans); font-size: 14px; font-weight: 300;
-  letter-spacing: .3em; text-transform: uppercase; color: var(--haze);
+  letter-spacing: .3em; text-transform: uppercase; color: #e6e6ee;
 }
 .sv-cta {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
@@ -194,6 +203,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 
 /* ── FOOTER ── */
 .foot {
+  background: rgba(8,10,30,0.55);
   border-top: 1px solid var(--ash);
   padding: 100px 64px 60px;
   display: flex; flex-direction: column; gap: 80px;
@@ -214,14 +224,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-brand .foot-line {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: var(--fog);
+  letter-spacing: .28em; text-transform: uppercase; color: #e6e6ee;
   margin-top: 16px;
 }
 .foot-divider { width:1px; background: var(--ash); align-self: stretch; }
 .foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
 .foot-nav a {
   font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #d8d8d8;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-nav a:hover { color: var(--white); }
@@ -232,12 +242,12 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-copy {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #888888;
+  letter-spacing: .2em; color: #e6e6ee;
 }
 .foot-social { display: flex; gap: 36px; }
 .foot-social a {
   font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #cccccc;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-social a:hover { color: #ffffff; }
@@ -312,6 +322,20 @@ export default function ServicesPage() {
   const [dot, setDot]       = useState({ x: -100, y: -100 });
   const [ring, setRing]     = useState({ x: -100, y: -100 });
   const [expand, setExpand] = useState(false);
+  const [show3D, setShow3D] = useState(false);
+
+  /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const run = () => setShow3D(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 200);
+    return () => clearTimeout(id);
+  }, []);
   const ringTarget          = useRef({ x: -100, y: -100 });
   const rafId               = useRef(null);
   const revealEls           = useRef([]);
@@ -359,6 +383,7 @@ export default function ServicesPage() {
       <div id="cur-dot" className={expand ? "big" : ""} style={{ left: dot.x, top: dot.y }} />
       <div id="cur-ring" className={expand ? "expand" : ""} style={{ left: ring.x, top: ring.y }} />
       <div className="grain" aria-hidden="true" />
+      <Sky top="#08142a" mid="#0c2a3f" low="#0f4a52" bottom="#14665e" glow="rgba(46,230,197,0.14)" />
 
       <Navbar onEnter={onEnter} onLeave={onLeave} activePage="Services" />
 
@@ -366,6 +391,11 @@ export default function ServicesPage() {
       <section className="sv-hero">
         <div className="sv-hero-bg" aria-hidden="true" />
         <div className="sv-hero-vignette" aria-hidden="true" />
+        {show3D && (
+          <div aria-hidden="true" style={{ position:"absolute", inset:0, zIndex:2, pointerEvents:"none" }}>
+            <HeroScene variant="services" accent="#2ee6c5" />
+          </div>
+        )}
         <div className="sv-hero-inner">
           <div className="sv-hero-label">What We Do</div>
           <h1 className="sv-hero-title">We don&rsquo;t offer packages.<br />We build systems.</h1>
@@ -417,7 +447,7 @@ export default function ServicesPage() {
             <div className="foot-the">the</div>
             <div className="foot-moh"><span style={{ animation: "mohFooterGlow 3s ease-in-out infinite" }}>MOH</span></div>
             <div className="foot-line">Media &amp; Growth Company</div>
-            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#aaaaaa", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
+            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#e6e6ee", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
           </div>
           <div className="foot-divider" />
           <ul className="foot-nav rv rv-d1" ref={reveal}>
@@ -436,8 +466,8 @@ export default function ServicesPage() {
         </div>
         <div className="foot-bottom rv" ref={reveal}>
           <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-          <a href="/privacy" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
-          <a href="/refund" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
+          <a href="/privacy" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
+          <a href="/refund" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
           <div className="foot-social">
             <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
             <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>

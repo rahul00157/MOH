@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import Sky from "../components/Sky";
 
 // 3D hero scene: client-only, loaded lazily (see effect in TheMOHHomepage).
 const HeroScene = dynamic(() => import("../components/HeroScene"), { ssr: false });
@@ -48,7 +49,8 @@ const G = `
   --light-border: #e0ddd8;
 }
 
-html { background: var(--ink); color: var(--pearl); overflow-x: hidden; scroll-behavior: smooth; }
+html { background: var(--ink); color: #e6e6ee; overflow-x: hidden; scroll-behavior: smooth; }
+body, h1, h2, h3, h4, h5, h6, p { text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
 body { background: var(--ink); font-family: var(--sans); font-weight: 300; cursor: none; }
 
 ::selection { background: var(--gold-dim); color: var(--white); }
@@ -96,12 +98,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   animation: gridIn 3s var(--ease-luxury) forwards;
 }
 @keyframes gridIn { from{opacity:0} to{opacity:1} }
+/* Sections sit above the fixed <Sky /> layer (relative = no layout change) */
+.ticker, .svc, .work, .philo, .foot { position: relative; }
 .hero-vignette {
   position: absolute; inset: 0; z-index: 1;
   background:
     radial-gradient(ellipse 70% 70% at 15% 60%, rgba(184,160,122,.04) 0%, transparent 65%),
     radial-gradient(ellipse 50% 90% at 85% 20%, rgba(255,255,255,.015) 0%, transparent 60%),
-    linear-gradient(to top, rgba(3,3,3,.9) 0%, transparent 50%);
+    linear-gradient(to top, rgba(3,3,3,.35) 0%, transparent 50%);
 }
 .hero-eyebrow {
   position: relative; z-index: 3;
@@ -125,9 +129,9 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   animation: revLine 1.3s var(--ease-luxury) forwards;
 }
 .hero-hl-line:nth-child(1){ animation-delay:.9s }
-.hero-hl-line:nth-child(2){ animation-delay:1.1s; color: var(--silver); }
+.hero-hl-line:nth-child(2){ animation-delay:1.1s; color: #e6e6ee; }
 .hero-hl-line:nth-child(3){ animation-delay:1.3s }
-.hero-hl .it { font-style: italic; color: var(--haze); }
+.hero-hl .it { font-style: italic; color: #e6e6ee; }
 @keyframes revLine { to { opacity:1; transform:translateY(0) } }
 
 .hero-sub {
@@ -154,7 +158,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .btn-g {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
   letter-spacing: .3em; text-transform: uppercase;
-  color: var(--silver); background: transparent;
+  color: #e6e6ee; background: transparent;
   border: 1px solid var(--ash); padding: 18px 44px; text-decoration: none;
   transition: border-color .3s, color .3s, transform .35s; display: inline-block;
 }
@@ -166,7 +170,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .hero-scroll span {
   font-family: var(--sans); font-size: 9px; font-weight: 300;
-  letter-spacing: .45em; text-transform: uppercase; color: var(--fog);
+  letter-spacing: .45em; text-transform: uppercase; color: #e6e6ee;
   writing-mode: vertical-rl;
 }
 .hero-scroll-line {
@@ -181,7 +185,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 /* ── TICKER ── */
 .ticker {
   border-top: 1px solid var(--ash); border-bottom: 1px solid var(--ash);
-  background: var(--soot); padding: 20px 0; overflow: hidden;
+  background: rgba(10,14,42,0.35); padding: 20px 0; overflow: hidden;
 }
 .ticker-track {
   display: flex; gap: 0; width: max-content;
@@ -189,7 +193,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .ticker-item {
   font-family: var(--serif2); font-style: italic;
-  font-size: 13px; color: #888888;
+  font-size: 13px; color: #e6e6ee;
   padding: 0 64px; white-space: nowrap;
   display: flex; align-items: center; gap: 64px;
 }
@@ -231,7 +235,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   opacity:0; transition: opacity .5s var(--ease-luxury);
 }
 .svc-card:hover::before { opacity:1; }
-.svc-card:hover { background: var(--soot); }
+.svc-card:hover { background: rgba(255,255,255,0.05); }
 .svc-num {
   font-family: var(--serif); font-size: 11px; font-weight: 400;
   letter-spacing: .4em; color: var(--gold-dim);
@@ -245,7 +249,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .svc-desc {
   font-family: var(--sans); font-size: 13px; font-weight: 300;
-  letter-spacing: .04em; line-height: 1.9; color: #c0c0c0;
+  letter-spacing: .04em; line-height: 1.9; color: #e6e6ee;
   max-width: 340px; margin-bottom: 48px;
 }
 .svc-arrow {
@@ -287,7 +291,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   font-size: clamp(28px, 3.5vw, 58px);
   line-height: 1.18; letter-spacing: -.015em; color: #f0f0f0;
 }
-.stmt-copy em { font-style: italic; color: var(--haze); }
+.stmt-copy em { font-style: italic; color: #e6e6ee; }
 .stmt-copy .accent { color: var(--gold-pale); }
 .stmt-foot {
   display: flex; align-items: center; justify-content: space-between;
@@ -296,12 +300,12 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .stmt-foot-text {
   font-family: var(--sans); font-size: 13px; font-weight: 300;
-  letter-spacing: .18em; color: #cccccc;
+  letter-spacing: .18em; color: #e6e6ee;
   max-width: 400px; line-height: 2;
 }
 .stmt-num {
   font-family: var(--serif); font-size: 88px; font-weight: 900;
-  color: var(--ash); letter-spacing: -.04em; line-height: 1;
+  color: #e6e6ee; letter-spacing: -.04em; line-height: 1;
   user-select: none;
 }
 
@@ -319,10 +323,10 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   font-size: clamp(44px, 5.5vw, 88px);
   line-height: .95; letter-spacing: -.02em; color: #ffffff;
 }
-.work-title span { display:block; font-style:italic; color:var(--haze); font-size:.72em; }
+.work-title span { display:block; font-style:italic; color:#e6e6ee; font-size:.72em; }
 .work-idx {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .35em; text-transform: uppercase; color: #888888;
+  letter-spacing: .35em; text-transform: uppercase; color: #e6e6ee;
 }
 .work-grid {
   display: flex;
@@ -367,7 +371,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .wcard-link {
   font-family: var(--sans); font-size: 9px; font-weight: 300;
-  letter-spacing: .32em; text-transform: uppercase; color: var(--silver);
+  letter-spacing: .32em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
   transition: color .3s, gap .35s;
 }
@@ -390,7 +394,7 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
   position: absolute; bottom: 44px; right: 44px; z-index: 2;
   font-family: var(--sans); font-size: 10px; font-weight: 300;
   letter-spacing: .3em; text-transform: uppercase;
-  color: rgba(255,255,255,0.15); pointer-events: none;
+  color: #e6e6ee; pointer-events: none;
 }
 .wcard-line {
   position: absolute; top: 50%; left: 44px; z-index: 2;
@@ -399,24 +403,24 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .wcard-stats { position:absolute; top:40px; left:44px; transform:none; z-index:2; }
 .wcard-stat-num { font-family:var(--serif); font-size:clamp(52px,7vw,96px); font-weight:900; color:#ffffff; line-height:1; letter-spacing:-0.03em; }
-.wcard-stat-label { font-family:var(--sans); font-size:13px; font-weight:400; letter-spacing:0.3em; text-transform:uppercase; color:#e0e0e0; margin-top:8px; }
-.wcard-stat-sub { font-family:var(--sans); font-size:11px; font-weight:300; letter-spacing:0.25em; text-transform:uppercase; color:#999999; margin-top:6px; }
+.wcard-stat-label { font-family:var(--sans); font-size:13px; font-weight:400; letter-spacing:0.3em; text-transform:uppercase; color:#e6e6ee; margin-top:8px; }
+.wcard-stat-sub { font-family:var(--sans); font-size:11px; font-weight:300; letter-spacing:0.25em; text-transform:uppercase; color:#e6e6ee; margin-top:6px; }
 
 /* ── PHILOSOPHY ── */
 .philo {
   padding: 0; border-top: 1px solid var(--ash);
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
-  background: var(--ash);
+  background: transparent;
 }
 .philo-card {
-  background: var(--ink); padding: 100px 64px;
+  background: rgba(10,14,42,0.35); padding: 100px 64px;
   border-right: 1px solid var(--ash);
   position: relative; overflow: hidden;
   transition: background .5s;
   cursor: none;
 }
 .philo-card:last-child { border-right: none; }
-.philo-card:hover { background: var(--soot); }
+.philo-card:hover { background: rgba(255,255,255,0.05); }
 .philo-num {
   font-family: var(--serif); font-size: 100px; font-weight: 900;
   color: rgba(255,255,255,.04); letter-spacing: -.04em; line-height: 1;
@@ -438,14 +442,15 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .philo-desc {
   font-family: var(--sans); font-size: 13px; font-weight: 300;
-  letter-spacing: .12em; line-height: 2; color: #c0c0c0;
+  letter-spacing: .12em; line-height: 2; color: #e6e6ee;
   max-width: 280px;
   transition: color .4s;
 }
-.philo-card:hover .philo-desc { color: var(--mist); }
+.philo-card:hover .philo-desc { color: #e6e6ee; }
 
 /* ── FOOTER ── */
 .foot {
+  background: rgba(8,10,30,0.55);
   border-top: 1px solid var(--ash);
   padding: 100px 64px 60px;
   display: flex; flex-direction: column; gap: 80px;
@@ -466,14 +471,14 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-brand .foot-line {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .28em; text-transform: uppercase; color: var(--fog);
+  letter-spacing: .28em; text-transform: uppercase; color: #e6e6ee;
   margin-top: 16px;
 }
 .foot-divider { width:1px; background: var(--ash); align-self: stretch; }
 .foot-nav { display: flex; flex-direction: column; gap: 18px; list-style: none; align-items: center; }
 .foot-nav a {
   font-family: var(--sans); font-size: 12px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #d8d8d8;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-nav a:hover { color: var(--white); }
@@ -484,12 +489,12 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 }
 .foot-copy {
   font-family: var(--sans); font-size: 10px; font-weight: 300;
-  letter-spacing: .2em; color: #888888;
+  letter-spacing: .2em; color: #e6e6ee;
 }
 .foot-social { display: flex; gap: 36px; }
 .foot-social a {
   font-family: var(--sans); font-size: 12px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase; color: #cccccc;
+  letter-spacing: 0.2em; text-transform: uppercase; color: #e6e6ee;
   text-decoration: none; transition: color .3s;
 }
 .foot-social a:hover { color: #ffffff; }
@@ -506,11 +511,11 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 .rv-d4 { transition-delay: .5s }
 
 @keyframes shimmerGold {
-  0%, 100% { color: var(--haze); text-shadow: none; }
+  0%, 100% { color: #e6e6ee; text-shadow: none; }
   50% { color: #e8d9be; text-shadow: 0 0 24px rgba(232,217,190,.55); }
 }
 @keyframes shimmerWhite {
-  0%, 100% { color: var(--haze); text-shadow: none; }
+  0%, 100% { color: #e6e6ee; text-shadow: none; }
   50% { color: #ededed; text-shadow: 0 0 24px rgba(237,237,237,.45); }
 }
 .shimmer-gold { animation: shimmerGold 4s ease-in-out infinite; }
@@ -709,6 +714,10 @@ export default function TheMOHHomepage() {
       <div id="cur-dot" className={expand ? "big" : ""} style={{ left: dot.x, top: dot.y }} />
       <div id="cur-ring" className={expandClass(expand)} style={{ left: ring.x, top: ring.y }} />
       <div className="grain" aria-hidden="true" />
+      <Sky
+        top="#0a0e2a" mid="#1b1646" low="#4a1f55" horizon="#5a2040" bottom="#7a3a22"
+        glow="rgba(255,170,80,0.15)"
+      />
 
       {/* ──────── NAVBAR ──────── */}
       <Navbar onEnter={onEnter} onLeave={onLeave} />
@@ -722,7 +731,7 @@ export default function TheMOHHomepage() {
         <div className="hero-vignette" aria-hidden="true" />
         {show3D && (
           <div aria-hidden="true" style={{ position:"absolute", inset:0, zIndex:2, pointerEvents:"none" }}>
-            <HeroScene />
+            <HeroScene accent="#ffb36b" />
           </div>
         )}
 
@@ -833,7 +842,7 @@ export default function TheMOHHomepage() {
           <div className="stmt-foot rv rv-d2" ref={reveal}>
             <div className="stmt-foot-text">
               <p style={{fontFamily:'var(--serif)', fontSize:'clamp(13px,1.4vw,18px)', lineHeight:1.6, color:'#ffffff', marginBottom:'20px'}}>You didn't build a business. You built a belief.</p>
-              <p style={{fontFamily:'var(--serif)', fontSize:'clamp(13px,1.4vw,18px)', lineHeight:1.6, color:'#888888', marginBottom:'20px'}}>But out there nobody's paying attention. Your competitor isn't smarter. Their product isn't better. They're just louder.</p>
+              <p style={{fontFamily:'var(--serif)', fontSize:'clamp(13px,1.4vw,18px)', lineHeight:1.6, color:'#e6e6ee', marginBottom:'20px'}}>But out there nobody's paying attention. Your competitor isn't smarter. Their product isn't better. They're just louder.</p>
               <p style={{fontFamily:'var(--serif)', fontSize:'clamp(13px,1.4vw,18px)', lineHeight:1.6, fontStyle:'italic', fontWeight:700, color:'#ffffff', marginBottom:'20px'}}>We <span style={{background:'rgba(255,255,255,0.12)', padding:'2px 8px'}}>engineer obsession</span>. So when your market sees you they <span style={{background:'rgba(255,255,255,0.12)', padding:'2px 8px'}}>can't look away</span>.</p>
             </div>
             <div style={{fontFamily:'var(--serif)', fontSize:'clamp(80px,12vw,200px)', fontWeight:900, color:'#ffffff', letterSpacing:'-0.04em', lineHeight:1, userSelect:'none', animation:'mohPulse 2.5s ease-in-out infinite'}} aria-hidden="true">MOH</div>
@@ -908,7 +917,7 @@ export default function TheMOHHomepage() {
             <div className="foot-the">the</div>
             <div className="foot-moh">MOH</div>
             <div className="foot-line">Media & Growth Company</div>
-            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#aaaaaa", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
+            <div style={{ fontFamily:"var(--sans)", fontSize:"13px", letterSpacing:".3em", color:"#e6e6ee", textTransform:"uppercase", marginTop:"6px", fontWeight:500 }}>India · USA · Canada · UAE</div>
           </div>
           <div className="foot-divider" />
           <ul className="foot-nav rv rv-d1" ref={reveal}>
@@ -922,8 +931,8 @@ export default function TheMOHHomepage() {
 
         <div className="foot-bottom rv" ref={reveal}>
           <span className="foot-copy">© 2025 the MOH. All rights reserved.</span>
-          <a href="/privacy" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
-          <a href="/refund" style={{ fontSize:"10px", color:"#555555", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
+          <a href="/privacy" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Privacy Policy</a>
+          <a href="/refund" style={{ fontSize:"10px", color:"#e6e6ee", textDecoration:"none", letterSpacing:".2em", marginLeft:"24px" }} onMouseEnter={onEnter} onMouseLeave={onLeave}>Refund Policy</a>
           <div className="foot-social">
             <a href="https://www.linkedin.com/company/the-moh-media" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>LinkedIn</a>
             <a href="https://www.instagram.com/themohmedia/" target="_blank" rel="noopener noreferrer" onMouseEnter={onEnter} onMouseLeave={onLeave}>Instagram</a>
