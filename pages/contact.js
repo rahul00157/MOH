@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import useCursor from "../hooks/useCursor";
+import useReveal from "../hooks/useReveal";
 import Sky from "../components/Sky";
 
 // 3D hero scene: client-only, loaded lazily (see effect in ContactPage).
@@ -364,9 +366,8 @@ const SERVICES = [
 ───────────────────────────────────────────── */
 
 export default function ContactPage() {
-  const [dot, setDot]       = useState({ x: -100, y: -100 });
-  const [ring, setRing]     = useState({ x: -100, y: -100 });
-  const [expand, setExpand] = useState(false);
+  const { dot, ring, expand, onEnter, onLeave } = useCursor();
+  const reveal = useReveal();
   const [show3D, setShow3D] = useState(false);
 
   /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
@@ -380,42 +381,6 @@ export default function ContactPage() {
     }
     const id = setTimeout(run, 200);
     return () => clearTimeout(id);
-  }, []);
-  const ringTarget          = useRef({ x: -100, y: -100 });
-  const rafId               = useRef(null);
-  const revealEls           = useRef([]);
-
-  useEffect(() => {
-    const onMove = (e) => {
-      setDot({ x: e.clientX, y: e.clientY });
-      ringTarget.current = { x: e.clientX, y: e.clientY };
-    };
-    window.addEventListener("mousemove", onMove);
-    const lerp = () => {
-      setRing(prev => ({
-        x: prev.x + (ringTarget.current.x - prev.x) * 0.11,
-        y: prev.y + (ringTarget.current.y - prev.y) * 0.11,
-      }));
-      rafId.current = requestAnimationFrame(lerp);
-    };
-    rafId.current = requestAnimationFrame(lerp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(rafId.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }),
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-    );
-    revealEls.current.forEach(el => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  const reveal = useCallback(el => {
-    if (el && !revealEls.current.includes(el)) revealEls.current.push(el);
   }, []);
 
   const [form, setForm] = useState({ name: "", email: "", phone: "", company: "", country: "", service: "", brief: "" });
@@ -448,8 +413,6 @@ export default function ContactPage() {
     }
   };
 
-  const onEnter = () => setExpand(true);
-  const onLeave = () => setExpand(false);
 
   return (
     <>

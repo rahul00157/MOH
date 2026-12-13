@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
+import useCursor from "../hooks/useCursor";
+import useReveal from "../hooks/useReveal";
 import Sky from "../components/Sky";
 
 // 3D hero scene: client-only, loaded lazily (see effect in TheMOHHomepage).
@@ -640,12 +642,8 @@ const PHILOS = [
  *  - Scroll-reveal via IntersectionObserver applied to elements registered through `reveal`
  */
 export default function TheMOHHomepage() {
-  const [dot, setDot]           = useState({ x: -100, y: -100 });
-  const [ring, setRing]         = useState({ x: -100, y: -100 });
-  const [expand, setExpand]     = useState(false);
-  const ringTarget              = useRef({ x: -100, y: -100 });
-  const rafId                   = useRef(null);
-  const revealEls               = useRef([]);
+  const { dot, ring, expand, onEnter, onLeave } = useCursor();
+  const reveal = useReveal();
   const [show3D, setShow3D]     = useState(false);
 
   /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
@@ -661,50 +659,12 @@ export default function TheMOHHomepage() {
     return () => clearTimeout(id);
   }, []);
 
-  /** Tracks mouse position for the dot cursor and lerps the ring cursor via RAF. */
-  useEffect(() => {
-    const onMove = (e) => {
-      setDot({ x: e.clientX, y: e.clientY });
-      ringTarget.current = { x: e.clientX, y: e.clientY };
-    };
-    window.addEventListener("mousemove", onMove);
-    const lerp = () => {
-      setRing(prev => ({
-        x: prev.x + (ringTarget.current.x - prev.x) * 0.11,
-        y: prev.y + (ringTarget.current.y - prev.y) * 0.11,
-      }));
-      rafId.current = requestAnimationFrame(lerp);
-    };
-    rafId.current = requestAnimationFrame(lerp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(rafId.current);
-    };
-  }, []);
-
-  /** Observes registered elements and adds the `.in` class when they enter the viewport. */
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }),
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-    );
-    revealEls.current.forEach(el => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  /** Ref callback — registers an element for scroll-reveal observation. */
-  const reveal = useCallback(el => {
-    if (el && !revealEls.current.includes(el)) revealEls.current.push(el);
-  }, []);
-
   /** Returns the CSS class for the cursor ring expand state. */
   const expandClass = (isExpanded) => isExpanded ? "expand" : "";
 
   /** Triggers cursor expand state on interactive element hover. */
-  const onEnter = () => setExpand(true);
 
   /** Resets cursor expand state when leaving an interactive element. */
-  const onLeave = () => setExpand(false);
 
   return (
     <>

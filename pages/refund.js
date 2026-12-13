@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
 import Navbar from "../components/Navbar";
+import useCursor from "../hooks/useCursor";
+import useReveal from "../hooks/useReveal";
 
 const G = `
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=DM+Sans:wght@200;300;400;500&family=DM+Serif+Display:ital@0;1&display=swap');
@@ -224,48 +225,9 @@ body { background: var(--ink); font-family: var(--sans); font-weight: 300; curso
 `;
 
 export default function RefundPage() {
-  const [dot, setDot]       = useState({ x: -100, y: -100 });
-  const [ring, setRing]     = useState({ x: -100, y: -100 });
-  const [expand, setExpand] = useState(false);
-  const ringTarget          = useRef({ x: -100, y: -100 });
-  const rafId               = useRef(null);
-  const revealEls           = useRef([]);
+  const { dot, ring, expand, onEnter, onLeave } = useCursor();
+  const reveal = useReveal();
 
-  useEffect(() => {
-    const onMove = (e) => {
-      setDot({ x: e.clientX, y: e.clientY });
-      ringTarget.current = { x: e.clientX, y: e.clientY };
-    };
-    window.addEventListener("mousemove", onMove);
-    const lerp = () => {
-      setRing(prev => ({
-        x: prev.x + (ringTarget.current.x - prev.x) * 0.11,
-        y: prev.y + (ringTarget.current.y - prev.y) * 0.11,
-      }));
-      rafId.current = requestAnimationFrame(lerp);
-    };
-    rafId.current = requestAnimationFrame(lerp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(rafId.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }),
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-    );
-    revealEls.current.forEach(el => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  const reveal = useCallback(el => {
-    if (el && !revealEls.current.includes(el)) revealEls.current.push(el);
-  }, []);
-
-  const onEnter = () => setExpand(true);
-  const onLeave = () => setExpand(false);
 
   return (
     <>

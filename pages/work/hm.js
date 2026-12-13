@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
 import Navbar from "../../components/Navbar";
+import useCursor from "../../hooks/useCursor";
+import useReveal from "../../hooks/useReveal";
 
 /* ─────────────────────────────────────────────
    STYLES
@@ -228,48 +229,9 @@ const STATS = [
 ───────────────────────────────────────────── */
 
 export default function HMCaseStudy() {
-  const [dot, setDot]       = useState({ x: -100, y: -100 });
-  const [ring, setRing]     = useState({ x: -100, y: -100 });
-  const [expand, setExpand] = useState(false);
-  const ringTarget          = useRef({ x: -100, y: -100 });
-  const rafId               = useRef(null);
-  const revealEls           = useRef([]);
+  const { dot, ring, expand, onEnter, onLeave } = useCursor();
+  const reveal = useReveal({ threshold: 0.07 });
 
-  useEffect(() => {
-    const onMove = (e) => {
-      setDot({ x: e.clientX, y: e.clientY });
-      ringTarget.current = { x: e.clientX, y: e.clientY };
-    };
-    window.addEventListener("mousemove", onMove);
-    const lerp = () => {
-      setRing(prev => ({
-        x: prev.x + (ringTarget.current.x - prev.x) * 0.11,
-        y: prev.y + (ringTarget.current.y - prev.y) * 0.11,
-      }));
-      rafId.current = requestAnimationFrame(lerp);
-    };
-    rafId.current = requestAnimationFrame(lerp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(rafId.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }),
-      { threshold: 0.07, rootMargin: "0px 0px -40px 0px" }
-    );
-    revealEls.current.forEach(el => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  const reveal = useCallback(el => {
-    if (el && !revealEls.current.includes(el)) revealEls.current.push(el);
-  }, []);
-
-  const onEnter = () => setExpand(true);
-  const onLeave = () => setExpand(false);
 
   return (
     <>
