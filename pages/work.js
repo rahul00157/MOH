@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import useCursor from "../hooks/useCursor";
 import useReveal from "../hooks/useReveal";
+import useDesktop3D from "../hooks/useDesktop3D";
 import Sky from "../components/Sky";
 
 // 3D hero scene: client-only, loaded lazily (see effect in WorkPage).
@@ -254,7 +255,7 @@ const WORKS = [
 export default function WorkPage() {
   const { dot, ring, expand, onEnter, onLeave } = useCursor();
   const reveal = useReveal({ threshold: 0.06 });
-  const [show3D, setShow3D] = useState(false);
+  const show3D = useDesktop3D();
 
   /** Subtle 3D tilt (max 6deg) on each brand name + case-study link, following the mouse over its section.
    *  Desktop with a fine pointer only; skipped when reduced motion is on. */
@@ -298,19 +299,6 @@ export default function WorkPage() {
       });
     });
     return () => cleanups.forEach((fn) => fn());
-  }, []);
-
-  /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
-  useEffect(() => {
-    if (!window.matchMedia("(min-width: 768px)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const run = () => setShow3D(true);
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(run, { timeout: 2000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(run, 200);
-    return () => clearTimeout(id);
   }, []);
 
 

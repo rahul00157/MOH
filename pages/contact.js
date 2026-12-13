@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import useCursor from "../hooks/useCursor";
 import useReveal from "../hooks/useReveal";
+import useDesktop3D from "../hooks/useDesktop3D";
 import Sky from "../components/Sky";
 
 // 3D hero scene: client-only, loaded lazily (see effect in ContactPage).
@@ -237,20 +238,7 @@ const SERVICES = [
 export default function ContactPage() {
   const { dot, ring, expand, onEnter, onLeave } = useCursor();
   const reveal = useReveal();
-  const [show3D, setShow3D] = useState(false);
-
-  /** Enables the 3D hero only on wide screens without reduced-motion, after first paint (idle). */
-  useEffect(() => {
-    if (!window.matchMedia("(min-width: 768px)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const run = () => setShow3D(true);
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(run, { timeout: 2000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(run, 200);
-    return () => clearTimeout(id);
-  }, []);
+  const show3D = useDesktop3D();
 
   const [form, setForm] = useState({ name: "", email: "", phone: "", company: "", country: "", service: "", brief: "" });
   const setField = (field) => (e) => setForm(prev => ({ ...prev, [field]: e.target.value }));
